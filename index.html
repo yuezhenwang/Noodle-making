@@ -1,0 +1,2657 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B-PE-003-02-C 製麵管理紀錄系統</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"微軟正黑體","Microsoft JhengHei",Arial,sans-serif;font-size:14px;background:#f2f2f0;color:#1a1a1a;padding:20px;min-height:100vh}
+.app{max-width:960px;margin:0 auto;background:#fff;border-radius:12px;border:1px solid #e0e0e0;box-shadow:0 2px 12px rgba(0,0,0,.06);overflow:hidden}
+.app-hdr{display:flex;align-items:center;gap:14px;padding:18px 24px;border-bottom:1px solid #eee;background:#fafaf8}
+.app-hdr h1{font-size:17px;font-weight:700}
+.app-hdr p{font-size:12px;color:#999;margin-top:2px}
+.app-body{padding:24px}
+.tab-row{display:flex;border-bottom:1px solid #e5e5e5;margin-bottom:22px}
+.tab{padding:8px 18px;font-size:14px;cursor:pointer;border:none;background:none;color:#999;border-bottom:2.5px solid transparent;margin-bottom:-1px;font-family:inherit}
+.tab.active{color:#1a1a1a;font-weight:700;border-bottom-color:#1a1a1a}
+.sec-hdr{font-size:11px;font-weight:700;color:#aaa;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+.divider{border:none;border-top:1px solid #efefef;margin:20px 0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.f{display:flex;flex-direction:column;gap:4px}
+.f label{font-size:12px;color:#777;font-weight:500}
+.f input,.f select{height:36px;padding:0 10px;border:1px solid #ddd;border-radius:7px;font-size:13px;font-family:inherit;background:#fff;color:#1a1a1a}
+.f input:focus,.f select:focus{outline:none;border-color:#555;box-shadow:0 0 0 3px rgba(0,0,0,.06)}
+.exp-badge{height:36px;display:flex;align-items:center;padding:0 10px;background:#eef4ff;border:1px solid #c5d9f8;border-radius:7px;font-size:13px;font-weight:700;color:#2255aa}
+
+/* ── 組別卡片 ── */
+.groups-area{display:flex;flex-direction:column;gap:12px;margin-bottom:10px}
+.grp-card{border:1px solid #e0e0e0;border-radius:10px;overflow:hidden}
+.grp-card.saved{border-color:#a8d8b8}
+.grp-hdr{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;background:#f7f7f5;border-bottom:1px solid #ebebeb}
+.grp-card.saved .grp-hdr{background:#eaf7f0;border-bottom-color:#c8e8d4}
+.grp-title{font-size:13px;font-weight:700;color:#444}
+.grp-status{font-size:11px;color:#bbb}
+.grp-status.ok{color:#2a8a4a;font-weight:600}
+.grp-body{padding:14px}
+.grp-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:0}
+.saved-badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#2a8a4a;font-weight:600;background:#d6f0e2;border:1px solid #a8d8b8;border-radius:5px;padding:3px 9px}
+
+/* 產品標籤 */
+.ptags{display:flex;flex-wrap:wrap;gap:5px;min-height:26px;margin-bottom:6px}
+.pt{display:inline-flex;align-items:center;gap:4px;padding:4px 10px 4px 11px;border:1px solid #ddd;border-radius:999px;font-size:13px;cursor:pointer;background:#fff;transition:all .12s}
+.pt:hover{border-color:#aaa;background:#f7f7f5}
+.pt.sel{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.pt .rm{background:none;border:none;cursor:pointer;font-size:14px;line-height:1;padding:0;color:#bbb}
+.pt:not(.sel) .rm:hover{color:#cc3333}
+.pt.sel .rm{color:rgba(255,255,255,.45)}
+.add-pt-row{display:flex;gap:6px;margin-top:4px}
+.add-pt-row input{flex:1;height:28px;padding:0 9px;border:1px solid #ddd;border-radius:6px;font-size:12px;font-family:inherit}
+.add-pt-row button{height:28px;padding:0 10px;border:1px solid #ddd;border-radius:6px;background:#fff;font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.add-pt-row button:hover{background:#f5f5f3}
+
+.grp-footer{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;border-top:1px solid #ebebeb;background:#fafaf8}
+.grp-card.saved .grp-footer{background:#eaf7f0;border-top-color:#c8e8d4}
+.btn-save{height:32px;padding:0 18px;background:#1a1a1a;border:none;border-radius:7px;font-size:13px;font-weight:600;color:#fff;cursor:pointer;font-family:inherit}
+.btn-save:hover{background:#333}
+.btn-edit{height:30px;padding:0 12px;border:1px solid #ddd;border-radius:6px;background:#fff;font-size:12px;cursor:pointer;font-family:inherit;color:#666}
+.btn-edit:hover{background:#f5f5f3}
+.btn-del-grp{height:30px;padding:0 10px;border:1px solid #f0c0b0;border-radius:6px;background:#fff;font-size:12px;cursor:pointer;font-family:inherit;color:#cc5533}
+.btn-del-grp:hover{background:#fff4f0}
+.btn-add-grp{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:42px;border:1.5px dashed #ddd;border-radius:10px;background:transparent;font-size:14px;color:#aaa;cursor:pointer;font-family:inherit;transition:all .12s;margin-bottom:4px}
+.btn-add-grp:hover{border-color:#aaa;color:#555;background:#fafaf8}
+
+/* ── 共用原料 ── */
+.ing-area{border:1px solid #e0e8e0;border-radius:10px;padding:16px;background:#f8fcf9;margin-top:4px}
+.ing-area-title{font-size:12px;font-weight:700;color:#4a7a5a;margin-bottom:12px}
+
+/* 原料大表格 */
+.ing-table-wrap{overflow-x:auto}
+table.ing-main{border-collapse:collapse;font-size:12px;min-width:100%}
+table.ing-main th{font-size:11px;font-weight:600;color:#888;padding:6px 8px;border:1px solid #e0e0e0;background:#f5f5f3;text-align:center;white-space:nowrap;vertical-align:middle}
+table.ing-main th.left{text-align:left}
+table.ing-main td{padding:3px 5px;vertical-align:middle;border:1px solid #e8e8e8}
+table.ing-main td.ing-name{min-width:200px}
+table.ing-main td select{height:28px;font-size:12px;padding:0 6px;border:1px solid #e0e0e0;border-radius:5px;background:#fff;width:100%;font-family:inherit}
+table.ing-main td input.qty{height:28px;font-size:12px;padding:0 7px;border:1px solid #e0e0e0;border-radius:5px;background:#fff;width:100%;text-align:right;font-family:inherit}
+table.ing-main td input.qty:focus{outline:none;border-color:#888}
+table.ing-main td.total-cell{text-align:right;font-size:12px;color:#666;padding:3px 7px;background:#f9f9f7}
+table.ing-main .col-grp{min-width:90px;background:#f0f7f2}
+table.ing-main .col-grp-hdr{background:#d8eede;color:#2a6a3a;font-weight:700}
+table.ing-main .col-total-hdr{background:#ebebeb}
+.del-row-btn{width:24px;height:24px;border:1px solid #e0e0e0;border-radius:5px;background:transparent;color:#ccc;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;padding:0}
+.del-row-btn:hover{background:#fdecea;color:#cc3333;border-color:#f5b0a8}
+.add-ing-btn{width:100%;height:28px;border:1px dashed #c8d8c8;border-radius:6px;background:transparent;color:#aaa;font-size:12px;cursor:pointer;margin-top:6px;font-family:inherit}
+.add-ing-btn:hover{background:#f0f7f0;color:#4a7a5a}
+.total-row td{background:#f0f0ee;font-weight:700;font-size:12px;text-align:right;padding:5px 7px;border:1px solid #ddd}
+.total-row td.lbl{text-align:right;color:#888;font-weight:400}
+
+/* Action */
+.action-bar{display:flex;gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid #eee}
+.btn-reset{height:38px;padding:0 18px;background:#fff;border:1px solid #ddd;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit}
+.btn-reset:hover{background:#f5f5f3}
+.btn-print{height:38px;padding:0 22px;background:#1a1a1a;border:none;border-radius:8px;font-size:14px;font-weight:600;color:#fff;cursor:pointer;font-family:inherit}
+.btn-print:hover{background:#333}
+
+/* 管理 */
+.hidden{display:none}
+.mpanel{margin-top:10px;padding:16px;border:1px solid #eee;border-radius:10px;background:#fafaf8}
+.mpanel h3{font-size:13px;font-weight:700;margin-bottom:10px;color:#444}
+.add-row{display:flex;gap:7px;margin-bottom:4px}
+.add-row input,.add-row select{height:32px;padding:0 10px;border:1px solid #ddd;border-radius:7px;background:#fff;font-size:13px;font-family:inherit}
+.add-row input{flex:1}
+.add-row button{height:32px;padding:0 13px;border:1px solid #ddd;border-radius:7px;background:#fff;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.add-row button:hover{background:#f5f5f3}
+.tag-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tag{display:flex;align-items:center;gap:3px;padding:3px 9px;background:#fff;border:1px solid #e0e0e0;border-radius:999px;font-size:12px}
+.tag .tsub{font-size:10.5px;color:#bbb;margin-right:2px}
+.tag button{background:none;border:none;cursor:pointer;color:#ccc;font-size:13px;line-height:1;padding:0;margin-left:2px}
+.tag button:hover{color:#cc3333}
+/* 規格書 */
+.spec-panel{padding:20px;border:1px solid #e0e8f0;border-radius:10px;background:#f8fbff;margin-top:8px}
+.spec-title{font-size:15px;font-weight:700;color:#1a3a6a;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.spec-section{margin-bottom:18px}
+.spec-section-hdr{font-size:11px;font-weight:700;color:#5577aa;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #d0dff0}
+.spec-field{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.spec-field label{font-size:12px;color:#667;width:110px;flex-shrink:0;padding-top:6px;font-weight:500}
+.spec-field input[type=text],.spec-field input[type=number],.spec-field textarea,.spec-field select{flex:1;padding:6px 10px;border:1px solid #c8d8e8;border-radius:6px;font-size:13px;font-family:inherit;background:#fff;color:#1a1a1a}
+.spec-field textarea{min-height:70px;resize:vertical;line-height:1.5}
+.spec-field input:focus,.spec-field textarea:focus,.spec-field select:focus{outline:none;border-color:#5588cc;box-shadow:0 0 0 3px rgba(85,136,204,.08)}
+.spec-readonly{flex:1;padding:6px 10px;font-size:13px;color:#334;line-height:1.6;background:#f0f5ff;border:1px solid #d0dff0;border-radius:6px;min-height:32px}
+.spec-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;background:#e8f0fb;border:1px solid #b8ccf0;border-radius:999px;font-size:11px;color:#3355aa;margin:2px}
+.spec-actions{display:flex;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid #d8e8f0}
+.btn-spec-save{height:36px;padding:0 18px;background:#2255aa;border:none;border-radius:7px;font-size:13px;font-weight:600;color:#fff;cursor:pointer;font-family:inherit}
+.btn-spec-save:hover{background:#1a4488}
+.btn-spec-print{height:36px;padding:0 18px;background:#fff;border:1px solid #2255aa;border-radius:7px;font-size:13px;font-weight:600;color:#2255aa;cursor:pointer;font-family:inherit}
+.btn-spec-print:hover{background:#f0f5ff}
+.allergen-cb-row{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0}
+.allergen-cb{display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;padding:4px 8px;border:1px solid #dde;border-radius:5px;background:#fff}
+.allergen-cb input{margin:0}
+/* 產品配方表 */
+.param-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+.param-table th{background:#e8f0f8;color:#2a4a7a;font-weight:700;padding:6px 10px;border:1px solid #c8d8ea;text-align:left;font-size:11px;white-space:nowrap}
+.param-table td{padding:5px 10px;border:1px solid #dde8f0;vertical-align:middle;font-size:12px}
+.param-table td.param-name{font-weight:500;color:#444;width:38%;background:#f8f9fc}
+.param-table td.param-val{width:25%}
+.param-table td.param-note{color:#888;font-size:11px}
+.param-table input[type=text],.param-table input[type=number]{width:100%;height:26px;padding:0 6px;border:1px solid #ddd;border-radius:4px;font-size:12px;font-family:inherit;background:#fff}
+.param-table input:focus{outline:none;border-color:#5588cc}
+.param-default{font-size:10px;color:#aaa;margin-left:4px}
+.param-section-hdr{background:#d8e8f4;color:#2a4a7a;font-weight:700;padding:5px 10px;font-size:11px;letter-spacing:.03em;border:1px solid #c0d4e8}
+/* 配方表 */
+.formula-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+.formula-table th{background:#e8f5e9;color:#2a6a3a;font-weight:700;padding:5px 8px;border:1px solid #c8e0cc;text-align:left;font-size:11px}
+.formula-table td{padding:4px 8px;border:1px solid #e0e8e0;vertical-align:middle;font-size:12px}
+.formula-table input[type=number]{width:80px;height:26px;padding:0 6px;border:1px solid #ddd;border-radius:4px;font-size:12px;font-family:inherit;text-align:right}
+.formula-section{font-size:11px;font-weight:700;color:#888;padding:6px 8px;background:#f5f5f3;border:1px solid #e8e8e5;margin-top:6px}
+.calc-hint{font-size:11px;color:#4a8a5a;background:#eaf7f0;border:1px solid #b8e0c8;border-radius:6px;padding:6px 10px;margin-top:6px}
+/* 原料區自動計算顯示 */
+.auto-calc-badge{display:inline-block;font-size:10px;color:#2a7a4a;background:#e0f5ea;border:1px solid #a8d8b8;border-radius:4px;padding:1px 5px;margin-left:4px;vertical-align:middle}
+
+/* ── 存檔清單 ── */
+.save-panel{margin-top:20px;padding:16px;border:1px solid #c8d8e8;border-radius:10px;background:#f4f8fc}
+.save-panel h3{font-size:12px;font-weight:700;color:#4a6a8a;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.save-list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto}
+.save-item{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#fff;border:1px solid #dde8f0;border-radius:7px;font-size:12px}
+.save-item-info{display:flex;flex-direction:column;gap:2px}
+.save-item-title{font-weight:700;color:#1a1a1a;font-size:13px}
+.save-item-meta{color:#aaa;font-size:11px}
+.save-item-btns{display:flex;gap:6px;flex-shrink:0}
+.btn-load{height:28px;padding:0 10px;border:1px solid #3a7abf;border-radius:6px;background:#fff;font-size:12px;cursor:pointer;color:#3a7abf;font-family:inherit}
+.btn-load:hover{background:#e8f0fa}
+.btn-del-save{height:28px;padding:0 8px;border:1px solid #f0c0b0;border-radius:6px;background:#fff;font-size:12px;cursor:pointer;color:#cc5533;font-family:inherit}
+.btn-del-save:hover{background:#fff4f0}
+.btn-save-form{height:38px;padding:0 18px;background:#3a7abf;border:none;border-radius:8px;font-size:14px;font-weight:600;color:#fff;cursor:pointer;font-family:inherit}
+.btn-save-form:hover{background:#2a6aaf}
+.no-saves{font-size:13px;color:#bbb;padding:8px 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="app-hdr">
+  <div style="width:40px;height:40px;border-radius:9px;background:#f0f0ee;border:1px solid #e0e0e0;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">📋</div>
+  <div><h1>製麵管理紀錄　B-PE-003-02-C</h1><p>苗林行 — 生產部表單填寫系統</p></div>
+</div>
+<div class="app-body">
+<div class="tab-row">
+  <button class="tab active" onclick="switchTab('form')">填寫表單</button>
+  <button class="tab" onclick="switchTab('manage')">管理清單</button>
+</div>
+
+<!-- ══════ 填寫表單 ══════ -->
+<div id="tab-form">
+  <div class="sec-hdr">基本資訊</div>
+  <div class="row2">
+    <div class="f"><label>生產日期</label><input type="date" id="prod-date" onchange="calcExpiry()"></div>
+    <div class="f"><label>有效日期（生產日 + 13 天）</label><div class="exp-badge" id="exp-date"></div></div>
+  </div>
+  <!-- 生產模式切換 -->
+  <div style="display:flex;gap:0;margin-bottom:14px;border:1px solid #ddd;border-radius:8px;overflow:hidden;max-width:320px">
+    <button id="mode-order" onclick="setMode('order')"
+      style="flex:1;height:36px;border:none;background:#1a1a1a;color:#fff;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">
+      接單生產
+    </button>
+    <button id="mode-prefab" onclick="setMode('prefab')"
+      style="flex:1;height:36px;border:none;background:#f0f0ee;color:#888;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit">
+      預製生產
+    </button>
+  </div>
+  <div id="mode-hint-prefab" style="display:none;font-size:12px;color:#5588cc;background:#eef4ff;border:1px solid #c5d9f8;border-radius:6px;padding:6px 12px;margin-bottom:12px">
+    📦 預製生產模式：輸入<b>粉類全部重量(g)</b>自動計算各原料用量
+  </div>
+
+  <div class="f" style="max-width:420px">
+    <label>成品系列名稱</label>
+    <select id="series-sel" onchange="onSeriesChange()"><option value="">— 選擇系列 —</option></select>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="sec-hdr" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <span>各組訂單　<span id="grp-lbl" style="font-size:11px;color:#ccc;font-weight:400;text-transform:none;letter-spacing:0"></span></span>
+  </div>
+  <div class="groups-area" id="groups-area"></div>
+  <button class="btn-add-grp" id="btn-add-grp" onclick="addGroup()" style="display:none">＋ 新增一組（產品名稱 / 客戶 / 球數）</button>
+
+  <div class="divider"></div>
+
+  <!-- 共用原料大表 -->
+  <div class="ing-area" id="ing-area" style="display:none">
+    <div class="ing-area-title">🧪 原料配方　<span style="font-weight:400;color:#aaa;font-size:11px">（原料共用，各組分別填入重量）</span></div>
+    <div class="ing-table-wrap">
+      <table class="ing-main" id="ing-main">
+        <thead id="ing-thead"></thead>
+        <tbody id="ing-tbody"></tbody>
+        <tfoot id="ing-tfoot"></tfoot>
+      </table>
+    </div>
+    <button class="add-ing-btn" onclick="addIngRow()">＋ 新增原料列</button>
+  </div>
+
+  <div class="action-bar">
+    <button class="btn-reset" onclick="resetAll()">↺ 全部重置</button>
+    <button class="btn-save-form" onclick="saveForm()">💾 儲存表單</button>
+    <button class="btn-print" onclick="doPrint()">🖨️ 列印 A4 表單</button>
+  </div>
+
+  <!-- 存檔清單 -->
+  <div class="save-panel">
+    <h3>📂 已儲存的表單　<span style="font-size:10px;color:#aaa;font-weight:400">（保存 365 天，點選可載入）</span></h3>
+    <div class="save-list" id="save-list"></div>
+  </div>
+</div>
+
+<!-- ══════ 管理清單 ══════ -->
+<div id="tab-manage" class="hidden">
+  <div class="mpanel">
+    <h3>成品系列名稱</h3>
+    <div class="add-row">
+      <input type="text" id="ms-inp" placeholder="輸入新系列名稱">
+      <button onclick="addSeries()">＋ 新增系列</button>
+    </div>
+    <div class="tag-list" id="m-series-list"></div>
+  </div>
+  <div class="mpanel" style="margin-top:12px">
+    <h3>產品名稱（依系列）</h3>
+    <div class="add-row">
+      <select id="mp-series-sel" style="min-width:160px"></select>
+      <input type="text" id="mp-inp" placeholder="輸入新產品名稱">
+      <button onclick="addProduct()">＋ 新增</button>
+    </div>
+    <div class="tag-list" id="m-prod-list"></div>
+  </div>
+  <div class="mpanel" style="margin-top:12px">
+    <h3>原料</h3>
+    <div class="add-row">
+      <input type="text" id="mi-inp" placeholder="輸入新原料名稱">
+      <button onclick="mAddIng()">＋ 新增原料</button>
+    </div>
+    <div class="tag-list" id="m-ing-list"></div>
+  </div>
+  <div class="mpanel" style="margin-top:12px">
+    <h3>原料 BOM 表　<span style="font-size:11px;color:#aaa;font-weight:400">（選擇系列後編輯對應原料清單）</span></h3>
+    <div class="add-row" style="margin-bottom:10px">
+      <select id="mb-series-sel" onchange="renderBomEdit()" style="min-width:200px"></select>
+    </div>
+    <div id="bom-edit-area" style="font-size:13px;color:#bbb">請先選擇系列</div>
+  </div>
+  <div class="mpanel" style="margin-top:12px">
+    <h3>比例表　<span style="font-size:11px;color:#aaa;font-weight:400">（選擇系列後可查看／調整配方比例，可新增比例表）</span></h3>
+    <div class="add-row" style="margin-bottom:10px;flex-wrap:wrap;gap:8px">
+      <select id="mf-series-sel" onchange="renderFormulaEdit()" style="min-width:200px;height:32px;padding:0 10px;border:1px solid #ddd;border-radius:7px;font-size:13px;font-family:inherit"></select>
+      <button onclick="showAddFormula()" style="height:32px;padding:0 14px;border:1px solid #3a7abf;border-radius:7px;background:#e8f0fa;font-size:13px;cursor:pointer;color:#3a7abf;font-family:inherit">＋ 新增比例表</button>
+    </div>
+    <div id="add-formula-area" style="display:none;margin-bottom:12px;padding:14px;background:#f0f6ff;border:1px solid #c0d4f0;border-radius:8px"></div>
+    <div id="formula-edit-area" style="font-size:13px;color:#bbb">請先選擇系列</div>
+  </div>
+  <div class="mpanel" style="margin-top:12px">
+    <h3>原料用量換算表　<span style="font-size:11px;color:#aaa;font-weight:400">（依原料重量排序，麵帶以每1公斤呈現）</span></h3>
+    <div class="add-row" style="margin-bottom:10px;flex-wrap:wrap;gap:8px">
+      <select id="mc-series-sel" onchange="onCalcSeriesChange()" style="min-width:180px;height:32px;padding:0 10px;border:1px solid #ddd;border-radius:7px;font-size:13px;font-family:inherit"></select>
+      <select id="mc-prod-sel" onchange="renderCalcTable()" style="min-width:160px;height:32px;padding:0 10px;border:1px solid #ddd;border-radius:7px;font-size:13px;font-family:inherit"></select>
+    </div>
+    <div id="calc-table-area" style="font-size:13px;color:#bbb">請先選擇系列與產品</div>
+  </div>
+  <div class="mpanel" style="margin-top:12px">
+    <h3>成分展開對照表　<span style="font-size:11px;color:#aaa;font-weight:400">（原料名稱 → 規格書名稱 / 成分展開，可自行修改）</span></h3>
+    <div id="ing-spec-table-area"></div>
+  </div>
+  <div class="mpanel" style="margin-top:12px">
+    <h3>成品規格書　<span style="font-size:11px;color:#aaa;font-weight:400">（選擇系列與產品後建置規格書）</span></h3>
+    <div class="add-row" style="margin-bottom:10px;flex-wrap:wrap;gap:8px">
+      <select id="spec-series-sel" onchange="onSpecSeriesChange()" style="min-width:180px;height:32px;padding:0 10px;border:1px solid #ddd;border-radius:7px;font-size:13px;font-family:inherit"></select>
+      <select id="spec-prod-sel" onchange="renderSpecForm()" style="min-width:160px;height:32px;padding:0 10px;border:1px solid #ddd;border-radius:7px;font-size:13px;font-family:inherit"></select>
+    </div>
+    <div id="spec-form-area" style="font-size:13px;color:#bbb">請先選擇系列與產品</div>
+  </div>
+  <div class="mpanel" style="margin-top:12px">
+    <h3>產品配方表（視產品屬性調整）　<span style="font-size:11px;color:#aaa;font-weight:400">（選擇系列與產品後可查看並調整製程參數）</span></h3>
+    <div class="add-row" style="margin-bottom:10px;flex-wrap:wrap;gap:8px">
+      <select id="pp-series-sel" onchange="onPPSeriesChange()" style="min-width:180px;height:32px;padding:0 10px;border:1px solid #ddd;border-radius:7px;font-size:13px;font-family:inherit"></select>
+      <select id="pp-prod-sel" onchange="renderProdParam()" style="min-width:160px;height:32px;padding:0 10px;border:1px solid #ddd;border-radius:7px;font-size:13px;font-family:inherit"></select>
+    </div>
+    <div id="prod-param-area" style="font-size:13px;color:#bbb">請先選擇系列與產品</div>
+  </div>
+</div>
+</div>
+</div>
+
+<script>
+/* ══ 資料 ══ */
+var SD={
+  "清和軒 夢之力直麺":["14130","20160","14160","14150","14200","14240"],
+  "清和軒 麵無双直麵":["14150","24100","18130","14200","20130","24130"],
+  "清和軒 春韻直麵":["18130","18200","18150","20130"],
+  "清和軒 白蓮直麵":["20120","20130"],
+  "清和軒 白蓮烏龍麵":["08290","20160"],
+  "清和軒 台粉直麵":["18130","18160","20160"],
+  "清和軒 杜蘭義大利麵/生麵帶":["杜蘭義大利麵・Linguine #05120","杜蘭義大利麵・Spaghetti #12240","生麵帶・#1.5mm"],
+  "清和軒 杜白義大利麵":["14260"],
+  "清和軒 翔直麵":["20260"],
+  "清和軒 翔寬麵":["12280"],
+  "清和軒 雞蛋麵":["14165"],
+  "清和軒 春韻中平麵":["14130"],
+  "清和軒 JFC春韻直麵":["18130"]
+};
+var IL=["木田製粉北海道夢之力25K","日清麵無双高筋粉(小麥粉)","日清春韻強力粉","昭和白蓮日本麵用粉25K","昭和翔中華麵用粉25K","大陽製粉DNS全粒粉10KG","橫山製粉北海道產春戀","JFC橫山製粉PB春戀25KG(製麵專用)","和發綠蘿蔔烏龍麵專用粉22K","和發紫駱駝粉心特級麵條專用麵粉22K(製麵專用)","和發紫蘿蔔粉心麵粉22K(製麵專用)","和發全蛋粉25KG(製麵專用)","和發蛋白粉25KG(製麵專用)","和發小麥蛋白粉25KG(製麵專用)","和發馬鈴薯澱粉25KG(製麵專用)","CAPUTO杜蘭麵粉5KG(製麵專用)","CAPUTO 00 麵粉(咖)25KG(製麵專用)","台榮玉米澱粉25KG(製麵專用)","東方鹼水(碳酸鉀60%)","鹼粉AT-65 25KG(製麵專用)","建鹽岩鹽1KG","詮亞大豆油粉25KG(製麵專用)","ETHANOL 95%景明酒精(食用級)20L(製麵專用)","水"];
+var BOM = {
+  "清和軒 夢之力直麺": ["木田製粉北海道夢之力25K","和發小麥蛋白粉25KG(製麵專用)","鹼粉AT-65 25KG(製麵專用)","建鹽岩鹽1KG","ETHANOL 95%景明酒精(食用級)20L(製麵專用)","水","台榮玉米澱粉25KG(製麵專用)"],
+  "清和軒 麵無双直麵": ["日清麵無双高筋粉(小麥粉)","和發小麥蛋白粉25KG(製麵專用)","鹼粉AT-65 25KG(製麵專用)","建鹽岩鹽1KG","ETHANOL 95%景明酒精(食用級)20L(製麵專用)","水","台榮玉米澱粉25KG(製麵專用)"],
+  "清和軒 春韻直麵": ["日清春韻強力粉","鹼粉AT-65 25KG(製麵專用)","建鹽岩鹽1KG","ETHANOL 95%景明酒精(食用級)20L(製麵專用)","水","台榮玉米澱粉25KG(製麵專用)"],
+  "清和軒 白蓮直麵": ["昭和白蓮日本麵用粉25K","木田製粉北海道夢之力25K","大陽製粉DNS全粒粉10KG","和發蛋白粉25KG(製麵專用)","鹼粉AT-65 25KG(製麵專用)","建鹽岩鹽1KG","ETHANOL 95%景明酒精(食用級)20L(製麵專用)","水","台榮玉米澱粉25KG(製麵專用)"],
+  "清和軒 白蓮烏龍麵": ["昭和白蓮日本麵用粉25K","建鹽岩鹽1KG","ETHANOL 95%景明酒精(食用級)20L(製麵專用)","水","台榮玉米澱粉25KG(製麵專用)"],
+  "清和軒 台粉直麵": ["和發綠蘿蔔烏龍麵專用粉22K","和發紫駱駝粉心特級麵條專用麵粉22K(製麵專用)","和發紫蘿蔔粉心麵粉22K(製麵專用)","和發小麥蛋白粉25KG(製麵專用)","鹼粉AT-65 25KG(製麵專用)","建鹽岩鹽1KG","ETHANOL 95%景明酒精(食用級)20L(製麵專用)","水","台榮玉米澱粉25KG(製麵專用)"],
+  "清和軒 杜蘭義大利麵/生麵帶": ["CAPUTO杜蘭麵粉5KG(製麵專用)","CAPUTO 00 麵粉(咖)25KG(製麵專用)","建鹽岩鹽1KG","ETHANOL 95%景明酒精(食用級)20L(製麵專用)","水","台榮玉米澱粉25KG(製麵專用)"],
+  
+  "清和軒 杜白義大利麵": ["CAPUTO杜蘭麵粉5KG(製麵專用)","昭和白蓮日本麵用粉25K","鹼粉AT-65 25KG(製麵專用)","建鹽岩鹽1KG","ETHANOL 95%景明酒精(食用級)20L(製麵專用)","水","台榮玉米澱粉25KG(製麵專用)"],
+  "清和軒 翔直麵": ["昭和翔中華麵用粉25K","鹼粉AT-65 25KG(製麵專用)","建鹽岩鹽1KG","ETHANOL 95%景明酒精(食用級)20L(製麵專用)","水","台榮玉米澱粉25KG(製麵專用)"],
+  "清和軒 翔寬麵": ["昭和翔中華麵用粉25K","鹼粉AT-65 25KG(製麵專用)","建鹽岩鹽1KG","ETHANOL 95%景明酒精(食用級)20L(製麵專用)","水","台榮玉米澱粉25KG(製麵專用)"],
+  "清和軒 雞蛋麵": ["和發紫駱駝粉心特級麵條專用麵粉22K(製麵專用)","和發馬鈴薯澱粉25KG(製麵專用)","詮亞大豆油粉25KG(製麵專用)","和發全蛋粉25KG(製麵專用)","鹼粉AT-65 25KG(製麵專用)","建鹽岩鹽1KG","ETHANOL 95%景明酒精(食用級)20L(製麵專用)","水","台榮玉米澱粉25KG(製麵專用)"],
+  "清和軒 春韻中平麵": ["橫山製粉北海道產春戀","鹼粉AT-65 25KG(製麵專用)","建鹽岩鹽1KG","ETHANOL 95%景明酒精(食用級)20L(製麵專用)","水","台榮玉米澱粉25KG(製麵專用)"],
+  "清和軒 JFC春韻直麵": ["JFC橫山製粉PB春戀25KG(製麵專用)","鹼粉AT-65 25KG(製麵專用)","建鹽岩鹽1KG","ETHANOL 95%景明酒精(食用級)20L(製麵專用)","水","台榮玉米澱粉25KG(製麵專用)"]
+};
+
+/* ══ 配方表（預製配方） ══
+   計算邏輯：
+   - 預估總重(g) = 下單球數 × 每球重量(g)  /  或公斤模式下直接輸入
+   - 粉類全部重量 = 預估總重 / (1 + waterRatio)
+   - 各粉類 = 粉類全部重量 × ratio
+   - 水 = 粉類全部重量 × waterRatio
+   - 鹼水/鹽/酒精 = 粉類全部重量 × ratio
+   - 玉米澱粉 = 球數 × starch(g)
+══════════════════════════ */
+var FORMULA = {
+  "清和軒 春韻中平麵": {"waterRatio":0.38,"grains":[{"name":"橫山製粉北海道產春戀","ratio":1.0}],"water_additives":[{"name":"鹼粉AT-65 25KG(製麵專用)","ratio":0.008},{"name":"建鹽岩鹽1KG","ratio":0.02},{"name":"ETHANOL 95%景明酒精(食用級)20L(製麵專用)","ratio":0.02}],"starch":6,"unit":"ball"},
+  "清和軒 JFC春韻直麵": {"waterRatio":0.36,"grains":[{"name":"JFC橫山製粉PB春戀25KG(製麵專用)","ratio":1.0}],"water_additives":[{"name":"鹼粉AT-65 25KG(製麵專用)","ratio":0.008},{"name":"建鹽岩鹽1KG","ratio":0.02},{"name":"ETHANOL 95%景明酒精(食用級)20L(製麵專用)","ratio":0.02}],"starch":6,"unit":"ball"},
+  "清和軒 夢之力直麺": {"waterRatio":0.38,"grains":[{"name":"木田製粉北海道夢之力25K","ratio":1.0}],"water_additives":[{"name":"鹼粉AT-65 25KG(製麵專用)","ratio":0.008},{"name":"建鹽岩鹽1KG","ratio":0.02},{"name":"ETHANOL 95%景明酒精(食用級)20L(製麵專用)","ratio":0.02}],"starch":6,"unit":"ball"},
+  "清和軒 麵無双直麵": {"waterRatio":0.36,"grains":[{"name":"日清麵無双高筋粉(小麥粉)","ratio":1.0}],"water_additives":[{"name":"鹼粉AT-65 25KG(製麵專用)","ratio":0.006},{"name":"建鹽岩鹽1KG","ratio":0.02},{"name":"ETHANOL 95%景明酒精(食用級)20L(製麵專用)","ratio":0.02}],"starch":6,"unit":"ball"},
+  "清和軒 春韻直麵": {"waterRatio":0.38,"grains":[{"name":"日清春韻強力粉","ratio":1.0}],"water_additives":[{"name":"鹼粉AT-65 25KG(製麵專用)","ratio":0.008},{"name":"建鹽岩鹽1KG","ratio":0.02},{"name":"ETHANOL 95%景明酒精(食用級)20L(製麵專用)","ratio":0.02}],"starch":6,"unit":"ball"},
+  "清和軒 白蓮直麵": {"waterRatio":0.36,"grains":[{"name":"昭和白蓮日本麵用粉25K","ratio":0.85},{"name":"大陽製粉DNS全粒粉10KG","ratio":0.03},{"name":"和發蛋白粉25KG(製麵專用)","ratio":0.02},{"name":"木田製粉北海道夢之力25K","ratio":0.1}],"water_additives":[{"name":"鹼粉AT-65 25KG(製麵專用)","ratio":0.008},{"name":"建鹽岩鹽1KG","ratio":0.01},{"name":"ETHANOL 95%景明酒精(食用級)20L(製麵專用)","ratio":0.02}],"starch":6,"unit":"ball"},
+  "清和軒 白蓮烏龍麵": {"waterRatio":0.42,"grains":[{"name":"昭和白蓮日本麵用粉25K","ratio":1.0}],"water_additives":[{"name":"建鹽岩鹽1KG","ratio":0.05},{"name":"ETHANOL 95%景明酒精(食用級)20L(製麵專用)","ratio":0.02}],"starch":8,"unit":"ball"},
+  "清和軒 台粉直麵": {"waterRatio":0.37,"grains":[{"name":"和發綠蘿蔔烏龍麵專用粉22K","ratio":0.45},{"name":"和發紫駱駝粉心特級麵條專用麵粉22K(製麵專用)","ratio":0.45},{"name":"和發紫蘿蔔粉心麵粉22K(製麵專用)","ratio":0.05},{"name":"和發小麥蛋白粉25KG(製麵專用)","ratio":0.05}],"water_additives":[{"name":"鹼粉AT-65 25KG(製麵專用)","ratio":0.008},{"name":"建鹽岩鹽1KG","ratio":0.02},{"name":"ETHANOL 95%景明酒精(食用級)20L(製麵專用)","ratio":0.02}],"starch":6,"unit":"ball"},
+  "清和軒 杜白義大利麵": {"waterRatio":0.38,"grains":[{"name":"昭和白蓮日本麵用粉25K","ratio":0.4},{"name":"CAPUTO杜蘭麵粉5KG(製麵專用)","ratio":0.6}],"water_additives":[{"name":"鹼粉AT-65 25KG(製麵專用)","ratio":0.008},{"name":"建鹽岩鹽1KG","ratio":0.02},{"name":"ETHANOL 95%景明酒精(食用級)20L(製麵專用)","ratio":0.02}],"starch":6,"unit":"ball"},
+  "清和軒 翔直麵": {"waterRatio":0.35,"grains":[{"name":"昭和翔中華麵用粉25K","ratio":1.0}],"water_additives":[{"name":"鹼粉AT-65 25KG(製麵專用)","ratio":0.008},{"name":"建鹽岩鹽1KG","ratio":0.02},{"name":"ETHANOL 95%景明酒精(食用級)20L(製麵專用)","ratio":0.02}],"starch":6,"unit":"ball"},
+  "清和軒 翔寬麵": {"waterRatio":0.38,"grains":[{"name":"昭和翔中華麵用粉25K","ratio":1.0}],"water_additives":[{"name":"鹼粉AT-65 25KG(製麵專用)","ratio":0.008},{"name":"建鹽岩鹽1KG","ratio":0.02},{"name":"ETHANOL 95%景明酒精(食用級)20L(製麵專用)","ratio":0.02}],"starch":6,"unit":"ball"},
+  "清和軒 杜蘭義大利麵": {"waterRatio":0.38,"grains":[{"name":"CAPUTO杜蘭麵粉5KG(製麵專用)","ratio":0.5},{"name":"CAPUTO 00 麵粉(咖)25KG(製麵專用)","ratio":0.5}],"water_additives":[{"name":"建鹽岩鹽1KG","ratio":0.015},{"name":"ETHANOL 95%景明酒精(食用級)20L(製麵專用)","ratio":0.01}],"starch":6,"unit":"ball"},
+  "清和軒 杜蘭生麵帶": {"waterRatio":0.38,"grains":[{"name":"CAPUTO杜蘭麵粉5KG(製麵專用)","ratio":0.5},{"name":"CAPUTO 00 麵粉(咖)25KG(製麵專用)","ratio":0.5}],"water_additives":[{"name":"建鹽岩鹽1KG","ratio":0.015},{"name":"ETHANOL 95%景明酒精(食用級)20L(製麵專用)","ratio":0.01}],"starch":null,"starchPerKg":true,"unit":"kg"},
+  "清和軒 雞蛋麵": {"waterRatio":0.2924,"grains":[{"name":"和發紫駱駝粉心特級麵條專用麵粉22K(製麵專用)","ratio":0.9051},{"name":"詮亞大豆油粉25KG(製麵專用)","ratio":0.0162},{"name":"和發馬鈴薯澱粉25KG(製麵專用)","ratio":0.059},{"name":"和發全蛋粉25KG(製麵專用)","ratio":0.0197}],"water_additives":[{"name":"鹼粉AT-65 25KG(製麵專用)","ratio":0.0226},{"name":"建鹽岩鹽1KG","ratio":0.027},{"name":"ETHANOL 95%景明酒精(食用級)20L(製麵專用)","ratio":0.000067}],"starch":6,"unit":"ball"}
+};
+
+
+var MAX=3;
+var groups=[]; /* [{id,prod,cust,qty,saved}] */
+/* 原料列：[{id, name}]，重量存在 input DOM，由 gid 索引 */
+var ingRows=[];
+
+function pad(n){return String(n).padStart(2,'0')}
+function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function uid(){return 'x'+Math.random().toString(36).slice(2,9)}
+
+/* 去除「清和軒 」前綴，組合系列短名＋產品名 */
+function fullProdName(series, prod){
+  /* 若 prod 已含「・」表示已是完整名稱，直接回傳 */
+  if(prod.indexOf('・') !== -1) return prod;
+  var short = series.replace(/^清和軒 /,'');
+  return short + '・' + prod;
+}
+
+/* ── 日期 ── */
+function calcExpiry(){
+  var d=document.getElementById('prod-date').value,el=document.getElementById('exp-date');
+  if(!d){el.textContent='';return}
+  var dt=new Date(d);dt.setDate(dt.getDate()+13);
+  el.textContent=dt.getFullYear()+'/'+pad(dt.getMonth()+1)+'/'+pad(dt.getDate());
+}
+
+/* ── 系列 ── */
+function populateSeries(){
+  ['series-sel','mp-series-sel'].forEach(function(id){
+    var s=document.getElementById(id);if(!s)return;
+    var cur=s.value;
+    s.innerHTML='<option value="">— 選擇系列 —</option>';
+    Object.keys(SD).forEach(function(k){s.innerHTML+='<option value="'+esc(k)+'">'+k+'</option>'});
+    if(cur&&SD[cur])s.value=cur;
+  });
+}
+
+function onSeriesChange(){
+  var series=document.getElementById('series-sel').value;
+  groups=[];ingRows=[];
+  renderGroups();
+  var ingArea=document.getElementById('ing-area');
+  if(series){
+    ingArea.style.display='block';
+    /* 自動帶入 BOM 原料 */
+    var bomList=BOM[series]||[];
+    if(bomList.length>0){
+      /* 確保 BOM 原料都在 IL 中 */
+      bomList.forEach(function(ing){
+        if(IL.indexOf(ing)===-1) IL.push(ing);
+      });
+      ingRows=bomList.map(function(name){return{id:uid(),name:name}});
+    }
+    addGroup();
+    rebuildIngTable();
+  }else{
+    ingArea.style.display='none';
+    document.getElementById('btn-add-grp').style.display='none';
+  }
+}
+
+/* ══ 組別 ══ */
+function addGroup(){
+  if(groups.length>=MAX)return;
+  var g={id:uid(),prod:'',cust:'預製',qty:'',saved:false};
+  groups.push(g);
+  renderGroups();
+  rebuildIngTable(); /* 新增欄位 */
+}
+
+function renderGroups(){
+  var area=document.getElementById('groups-area');
+  area.innerHTML='';
+  var series=document.getElementById('series-sel').value;
+  groups.forEach(function(g,i){area.appendChild(buildCard(g,i,series))});
+  var addBtn=document.getElementById('btn-add-grp');
+  addBtn.style.display=(series&&groups.length>0&&groups.length<MAX)?'flex':'none';
+  document.getElementById('grp-lbl').textContent=series?'（'+groups.length+' / '+MAX+' 組）':'';
+}
+
+function buildCard(g,idx,series){
+  var prods=SD[series]||[];
+  var card=document.createElement('div');
+  card.className='grp-card'+(g.saved?' saved':'');
+
+  /* Header */
+  var hdr=document.createElement('div');hdr.className='grp-hdr';
+  var title=document.createElement('span');title.className='grp-title';title.textContent='第 '+(idx+1)+' 組訂單';
+  var sts=document.createElement('span');sts.className='grp-status'+(g.saved?' ok':'');
+  sts.textContent=g.saved?'✓ 已儲存':'尚未儲存';
+  hdr.appendChild(title);hdr.appendChild(sts);card.appendChild(hdr);
+
+  /* Body */
+  var body=document.createElement('div');body.className='grp-body';
+
+  if(g.saved){
+    /* 唯讀摘要 */
+    var info=document.createElement('div');
+    info.style.cssText='display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;font-size:13px';
+    info.innerHTML=
+      '<div><span style="font-size:11px;color:#aaa;display:block;margin-bottom:3px">產品名稱</span><b>'+esc(g.prod||'—')+'</b></div>'+
+      '<div><span style="font-size:11px;color:#aaa;display:block;margin-bottom:3px">客戶名稱</span><b>'+esc(g.cust||'—')+'</b></div>'+
+      '<div><span style="font-size:11px;color:#aaa;display:block;margin-bottom:3px">下單球數</span><b>'+(g.qty||'—')+'</b></div>';
+    body.appendChild(info);
+  }else{
+    /* 產品名稱標籤 */
+    var pf=document.createElement('div');pf.className='f';pf.style.marginBottom='10px';
+    var pl=document.createElement('label');pl.textContent='產品名稱';pf.appendChild(pl);
+    var ptags=document.createElement('div');ptags.className='ptags';ptags.id='ptags-'+g.id;
+    prods.forEach(function(p){ptags.appendChild(makePT(g,p,series))});
+    pf.appendChild(ptags);
+    body.appendChild(pf);
+
+    /* 客戶 + 球數 */
+    var row=document.createElement('div');row.className='grp-row3';
+    function mkField(labelTxt,type,val,id){
+      var fv=document.createElement('div');fv.className='f';
+      var lv=document.createElement('label');lv.textContent=labelTxt;
+      var iv=document.createElement('input');iv.type=type;iv.value=val;iv.id=id;
+      if(type==='number')iv.min='0';iv.placeholder=type==='number'?'球數':labelTxt;
+      fv.appendChild(lv);fv.appendChild(iv);return fv;
+    }
+    var fcust=mkField('客戶名稱','text',g.cust,'cust-'+g.id);
+    /* 接單：下單球數；預製：粉類全部重量(g) */
+    var isPrefab=(PROD_MODE==='prefab');
+    var fqty=document.createElement('div');fqty.className='f';
+    var lqty=document.createElement('label');lqty.textContent=isPrefab?'粉類全部重量(g)':'下單球數';fqty.appendChild(lqty);
+    var qtyWrap=document.createElement('div');qtyWrap.style.cssText='display:flex;gap:6px';
+    var iqty=document.createElement('input');iqty.type='number';iqty.min='0';iqty.placeholder='數量';
+    iqty.id='qty-'+g.id;iqty.style.cssText='flex:1;height:36px;padding:0 10px;border:1px solid #ddd;border-radius:7px;font-size:13px;font-family:inherit';
+    /* 解析已儲存的值（數字部分） */
+    var defaultUnit=(series&&series.indexOf('杜蘭生麵帶')!==-1)?'公斤':'球';
+    var savedQtyNum='',savedQtyUnit=defaultUnit;
+    if(g.qty){var qm=String(g.qty).match(/^([\d.]+)\s*(.+)?$/);if(qm){savedQtyNum=qm[1];savedQtyUnit=qm[2]||defaultUnit;}}
+    iqty.value=savedQtyNum;
+    var iunit=document.createElement('select');
+    iunit.id='qtyunit-'+g.id;
+    iunit.style.cssText='width:72px;height:36px;padding:0 6px;border:1px solid #ddd;border-radius:7px;font-size:13px;font-family:inherit'+(isPrefab?';display:none':'');
+    ['球','公斤'].forEach(function(u){
+      var o=document.createElement('option');o.value=u;o.textContent=u;
+      if(u===savedQtyUnit)o.selected=true;
+      iunit.appendChild(o);
+    });
+    function syncQty(){
+      var num=iqty.value;var unit=iunit.value;
+      g.qty=num?(PROD_MODE==='prefab'?num+'g':num+unit):'';
+      var latestG=groups.find(function(x){return x.id===g.id;});
+      if(num && parseFloat(num)>0 && latestG && latestG.prod){
+        if(PROD_MODE==='prefab'){
+          autoCalcFormulaByGrain(g.id, parseFloat(num));
+        }else{
+          autoCalcFormula(g.id, parseFloat(num), unit);
+        }
+      }
+    }
+    iqty.addEventListener('input',syncQty);
+    iunit.addEventListener('change',function(){
+      /* 切換單位也重新計算 */
+      var num=iqty.value;var unit=iunit.value;
+      g.qty=num?(num+unit):'';
+      var latestG=groups.find(function(x){return x.id===g.id;});
+      if(num && parseFloat(num)>0 && latestG && latestG.prod){
+        autoCalcFormula(g.id, parseFloat(num), unit);
+      }
+    });
+    qtyWrap.appendChild(iqty);qtyWrap.appendChild(iunit);fqty.appendChild(qtyWrap);
+    fcust.querySelector('input').addEventListener('input',function(e){g.cust=e.target.value});
+    row.appendChild(fcust);row.appendChild(fqty);row.appendChild(document.createElement('div'));
+    body.appendChild(row);
+  }
+  card.appendChild(body);
+
+  /* Footer */
+  var footer=document.createElement('div');footer.className='grp-footer';
+  var left=document.createElement('div');
+  left.innerHTML=g.saved?'<span class="saved-badge">✓ 已儲存</span>':'<span style="font-size:12px;color:#bbb">填寫完成後請儲存</span>';
+  var right=document.createElement('div');right.style.cssText='display:flex;gap:7px;align-items:center';
+  if(idx>0){
+    var db=document.createElement('button');db.className='btn-del-grp';db.textContent='刪除此組';
+    db.onclick=function(){
+      groups=groups.filter(function(x){return x.id!==g.id});
+      renderGroups();rebuildIngTable();
+    };
+    right.appendChild(db);
+  }
+  if(g.saved){
+    var eb=document.createElement('button');eb.className='btn-edit';eb.textContent='重新編輯';
+    eb.onclick=function(){g.saved=false;renderGroups()};
+    right.appendChild(eb);
+  }else{
+    var sb=document.createElement('button');sb.className='btn-save';sb.textContent='儲存此組';
+    sb.onclick=function(){
+      var ci=document.getElementById('cust-'+g.id),qi=document.getElementById('qty-'+g.id),ui=document.getElementById('qtyunit-'+g.id);
+      if(ci)g.cust=ci.value;if(qi&&qi.value){g.qty=qi.value+(ui?ui.value:'球');}else if(qi){g.qty='';}
+      g.saved=true;renderGroups();
+    };
+    right.appendChild(sb);
+  }
+  footer.appendChild(left);footer.appendChild(right);card.appendChild(footer);
+  return card;
+}
+
+function makePT(g,p,series){
+  var displayName=fullProdName(series,p);
+  var tag=document.createElement('div');tag.className='pt'+(displayName===g.prod?' sel':'');
+  var txt=document.createTextNode(displayName);
+  var rm=document.createElement('button');rm.className='rm';rm.textContent='×';
+  rm.addEventListener('click',function(e){
+    e.stopPropagation();
+    if(!confirm('確定刪除產品「'+p+'」？'))return;
+    SD[series]=SD[series].filter(function(x){return x!==p});
+    if(g.prod===p){g.prod=''}
+    renderGroups();rebuildIngTable();renderManage();
+  });
+  tag.appendChild(txt);tag.appendChild(rm);
+  tag.addEventListener('click',function(e){
+    if(e.target===rm)return;
+    g.prod=fullProdName(series,p);
+    /* 杜蘭生麵帶預設公斤，其他預設球 */
+    var ui=document.getElementById('qtyunit-'+g.id);
+    var isKg=(p.indexOf('生麵帶')!==-1||p.indexOf('#1.5mm')!==-1);
+    if(ui){ui.value=isKg?'公斤':'球';}
+    var pt2=document.getElementById('ptags-'+g.id);
+    if(pt2)pt2.querySelectorAll('.pt').forEach(function(el){el.classList.remove('sel')});
+    tag.classList.add('sel');
+    rebuildIngTable(); /* 更新表頭 */
+    /* 點選產品後，若已有球數則延遲觸發計算（等 rebuildIngTable DOM 更新完） */
+    var qi=document.getElementById('qty-'+g.id);
+    var ui2=document.getElementById('qtyunit-'+g.id);
+    var _gid=g.id;
+    /* 延遲100ms 確保 rebuildIngTable + BOM帶入 都完成 */
+    setTimeout(function(){
+      var latestQi=document.getElementById('qty-'+_gid);
+      var latestUi=document.getElementById('qtyunit-'+_gid);
+      var latestG=groups.find(function(x){return x.id===_gid;});
+      if(latestQi&&latestQi.value&&parseFloat(latestQi.value)>0&&latestG&&latestG.prod){
+        if(PROD_MODE==='prefab'){
+          /* 優先用 qty 欄位值，若空則用暫存的 _pendingGrain */
+          var latestG2=groups.find(function(x){return x.id===_gid;});
+          var grainVal=parseFloat(latestQi.value)||( latestG2&&latestG2._pendingGrain)||0;
+          if(grainVal>0) autoCalcFormulaByGrain(_gid, grainVal);
+        }else{
+          autoCalcFormula(_gid, parseFloat(latestQi.value), latestUi?latestUi.value:'球');
+        }
+      }
+    },100);
+  });
+  return tag;
+}
+
+/* ══ 原料大表格 ══ */
+function rebuildIngTable(){
+  buildIngHead();
+  var tbody=document.getElementById('ing-tbody');
+  if(!tbody)return;
+  /* 先儲存目前各列各組的重量值（key: rowId + '_' + gid） */
+  var savedVals={};
+  tbody.querySelectorAll('tr').forEach(function(tr){
+    var rid=tr.id.replace('itr-','');
+    tr.querySelectorAll('input.qty').forEach(function(inp){
+      var gid=inp.dataset.gid;
+      if(rid&&gid) savedVals[rid+'_'+gid]=inp.value;
+    });
+  });
+  /* 若 ingRows 有資料直接用；否則從 DOM 讀取 */
+  if(ingRows.length===0){
+    var names=[];
+    tbody.querySelectorAll('tr').forEach(function(tr){
+      var sel=tr.querySelector('select');
+      names.push(sel?sel.value:'');
+    });
+    ingRows=names.map(function(n){return{id:uid(),name:n}});
+  }
+  if(ingRows.length===0)ingRows=[{id:uid(),name:''}];
+  tbody.innerHTML='';
+  ingRows.forEach(function(r){appendIngTr(r)});
+  /* 還原先前儲存的值 */
+  tbody.querySelectorAll('tr').forEach(function(tr){
+    var rid=tr.id.replace('itr-','');
+    tr.querySelectorAll('input.qty').forEach(function(inp){
+      var gid=inp.dataset.gid;
+      var key=rid+'_'+gid;
+      if(savedVals[key]!==undefined && savedVals[key]!==''){
+        inp.value=savedVals[key];
+        inp.dispatchEvent(new Event('input'));
+      }
+    });
+  });
+  buildIngFoot();
+}
+
+function buildIngHead(){
+  var thead=document.getElementById('ing-thead');
+  if(!thead)return;
+  var cols=getActiveCols();
+  var html='<tr>';
+  html+='<th class="left" style="width:210px">原料</th>';
+  cols.forEach(function(c){
+    html+='<th class="col-grp-hdr" style="width:95px">'+esc(c.prod||'(未選)')+'<br><span style="font-size:9px;font-weight:400;color:#5a9a6a">'+esc(c.label)+'</span></th>';
+  });
+  html+='<th class="col-total-hdr" style="width:70px">預估總重(g)</th>';
+  html+='<th style="width:28px"></th>';
+  html+='</tr>';
+  thead.innerHTML=html;
+}
+
+function buildIngFoot(){
+  var tfoot=document.getElementById('ing-tfoot');
+  if(!tfoot)return;
+  var cols=getActiveCols();
+  var totals=cols.map(function(){return 0});
+  var tbody=document.getElementById('ing-tbody');
+  tbody.querySelectorAll('tr').forEach(function(tr){
+    var inputs=tr.querySelectorAll('input.qty');
+    inputs.forEach(function(inp,ci){totals[ci]=(totals[ci]||0)+(parseFloat(inp.value)||0)});
+  });
+  var html='<tr class="total-row"><td class="lbl">原料總重（預估）</td>';
+  totals.forEach(function(t){html+='<td>'+t.toLocaleString()+' g</td>'});
+  var grand=totals.reduce(function(a,b){return a+b},0);
+  html+='<td>'+grand.toLocaleString()+' g</td><td></td></tr>';
+  tfoot.innerHTML=html;
+}
+
+function getActiveCols(){
+  return groups.map(function(g,i){
+    return{gid:g.id,prod:g.prod,label:'第'+(i+1)+'組'};
+  });
+}
+
+function ingOpts(sel){
+  return IL.map(function(i){return'<option value="'+esc(i)+'"'+(i===sel?' selected':'')+'>'+i+'</option>'}).join('');
+}
+
+function appendIngTr(row){
+  var tbody=document.getElementById('ing-tbody');if(!tbody)return;
+  var tr=document.createElement('tr');tr.id='itr-'+row.id;
+  /* 原料名 */
+  var tdName=document.createElement('td');tdName.className='ing-name';
+  var sel=document.createElement('select');
+  sel.innerHTML='<option value="">— 選擇原料 —</option>'+ingOpts(row.name);
+  sel.addEventListener('change',function(){row.name=sel.value});
+  tdName.appendChild(sel);tr.appendChild(tdName);
+  /* 各組重量欄 */
+  groups.forEach(function(g){
+    var td=document.createElement('td');td.className='col-grp';
+    var inp=document.createElement('input');inp.type='number';inp.min='0';inp.placeholder='g';
+    inp.className='qty';inp.dataset.gid=g.id;inp.dataset.rid=row.id;
+    inp.addEventListener('input',function(){buildIngFoot()});
+    td.appendChild(inp);tr.appendChild(td);
+  });
+  /* 預估總重 */
+  var tdTot=document.createElement('td');tdTot.className='total-cell';tdTot.id='tot-'+row.id;
+  /* 更新 total-cell */
+  function updateRowTotal(){
+    var s=0;
+    tr.querySelectorAll('input.qty').forEach(function(i){s+=parseFloat(i.value)||0});
+    tdTot.textContent=s?s.toLocaleString()+' g':'';
+    buildIngFoot();
+  }
+  tr.querySelectorAll('input.qty').forEach(function(inp){inp.addEventListener('input',updateRowTotal)});
+  tr.appendChild(tdTot);
+  /* 刪除 */
+  var tdDel=document.createElement('td');
+  var db=document.createElement('button');db.className='del-row-btn';db.title='刪除';db.textContent='×';
+  db.onclick=function(){
+    ingRows=ingRows.filter(function(r){return r.id!==row.id});
+    tr.remove();buildIngFoot();
+  };
+  tdDel.appendChild(db);tr.appendChild(tdDel);
+  tbody.appendChild(tr);
+}
+
+function addIngRow(){
+  var row={id:uid(),name:''};
+  ingRows.push(row);
+  appendIngTr(row);
+  buildIngFoot();
+}
+
+/* ══ 重置 ══ */
+function resetAll(){
+  if(!confirm('確定清除所有填寫內容？'))return;
+  document.getElementById('prod-date').value='';
+  document.getElementById('exp-date').textContent='—';
+  document.getElementById('series-sel').value='';
+  groups=[];ingRows=[];
+  document.getElementById('groups-area').innerHTML='';
+  document.getElementById('ing-thead').innerHTML='';
+  document.getElementById('ing-tbody').innerHTML='';
+  document.getElementById('ing-tfoot').innerHTML='';
+  document.getElementById('ing-area').style.display='none';
+  document.getElementById('btn-add-grp').style.display='none';
+  document.getElementById('grp-lbl').textContent='';
+}
+
+/* ══ Tab ══ */
+function switchTab(t){
+  document.getElementById('tab-form').classList.toggle('hidden',t!=='form');
+  document.getElementById('tab-manage').classList.toggle('hidden',t!=='manage');
+  document.querySelectorAll('.tab').forEach(function(el,i){
+    el.classList.toggle('active',(i===0&&t==='form')||(i===1&&t==='manage'));
+  });
+  if(t==='manage'){renderManage();renderIngSpecTable();}
+}
+
+/* ══ 管理清單 ══ */
+function renderManage(){
+  populateSeries();
+  /* 填充 BOM 系列選單 */
+  var mbs=document.getElementById('mb-series-sel');
+  if(mbs){
+    var curMbs=mbs.value;
+    mbs.innerHTML='<option value="">— 選擇系列 —</option>';
+    Object.keys(BOM).forEach(function(k){mbs.innerHTML+='<option value="'+esc(k)+'">'+k+'</option>'});
+    Object.keys(SD).forEach(function(k){if(!BOM[k])mbs.innerHTML+='<option value="'+esc(k)+'">'+k+'（無BOM）</option>'});
+    if(curMbs) mbs.value=curMbs;
+  }
+  /* 配方表系列選單 */
+  var mfs=document.getElementById('mf-series-sel');
+  if(mfs){
+    var curMfs=mfs.value;
+    mfs.innerHTML='<option value="">— 選擇系列 —</option>';
+    Object.keys(FORMULA).forEach(function(k){mfs.innerHTML+='<option value="'+esc(k)+'">'+k+'</option>'});
+    Object.keys(SD).forEach(function(k){if(!FORMULA[k])mfs.innerHTML+='<option value="'+esc(k)+'">'+k+'（無配方）</option>'});
+    if(curMfs) mfs.value=curMfs;
+  }
+  /* 換算表系列選單（用 SD keys，與填寫表單一致） */
+  var mcs=document.getElementById('mc-series-sel');
+  if(mcs){
+    var curMcs=mcs.value;
+    mcs.innerHTML='<option value="">— 選擇系列 —</option>';
+    Object.keys(SD).forEach(function(k){
+      if(FORMULA[k]||k==='清和軒 杜蘭義大利麵/生麵帶')
+        mcs.innerHTML+='<option value="'+esc(k)+'">'+k+'</option>';
+    });
+    if(curMcs) mcs.value=curMcs;
+    if(curMcs) onCalcSeriesChange(true);
+  }
+  /* 規格書系列選單 */
+  var sps=document.getElementById('spec-series-sel');
+  if(sps){
+    var curSps=sps.value;
+    sps.innerHTML='<option value="">— 選擇系列 —</option>';
+    Object.keys(SD).forEach(function(k){sps.innerHTML+='<option value="'+esc(k)+'">'+k+'</option>'});
+    if(curSps) sps.value=curSps;
+  }
+  /* 產品配方表系列選單 */
+  var pps=document.getElementById('pp-series-sel');
+  if(pps){
+    var curPps=pps.value;
+    pps.innerHTML='<option value="">— 選擇系列 —</option>';
+    Object.keys(SD).forEach(function(k){pps.innerHTML+='<option value="'+esc(k)+'">'+k+'</option>'});
+    if(curPps) pps.value=curPps;
+  }
+  var sl=document.getElementById('m-series-list');sl.innerHTML='';
+  Object.keys(SD).forEach(function(k){
+    sl.appendChild(mkTag(k,false,function(){if(!confirm('確定刪除系列「'+k+'」？'))return;delete SD[k];populateSeries();renderManage()}));
+  });
+  var pl=document.getElementById('m-prod-list');pl.innerHTML='';
+  Object.keys(SD).forEach(function(series){
+    (SD[series]||[]).forEach(function(p){
+      pl.appendChild(mkTag(series.replace('清和軒 ','')+'・'+p,false,function(){
+        SD[series]=SD[series].filter(function(x){return x!==p});renderManage();
+      }));
+    });
+  });
+  var il=document.getElementById('m-ing-list');il.innerHTML='';
+  IL.forEach(function(ing){
+    il.appendChild(mkTag(ing,false,function(){IL=IL.filter(function(x){return x!==ing});renderManage()}));
+  });
+}
+function mkTag(label,isHtml,onDel){
+  var tag=document.createElement('div');tag.className='tag';
+  var sp=document.createElement('span');
+  if(isHtml)sp.innerHTML=label;else sp.textContent=label;
+  var btn=document.createElement('button');btn.textContent='×';btn.onclick=onDel;
+  tag.appendChild(sp);tag.appendChild(btn);return tag;
+}
+function addSeries(){var v=document.getElementById('ms-inp').value.trim();if(!v||SD[v])return;SD[v]=[];document.getElementById('ms-inp').value='';populateSeries();renderManage()}
+function addProduct(){var s=document.getElementById('mp-series-sel').value,v=document.getElementById('mp-inp').value.trim();if(!s||!v)return;if(!SD[s])SD[s]=[];if(SD[s].indexOf(v)===-1)SD[s].push(v);document.getElementById('mp-inp').value='';renderManage()}
+function mAddIng(){var v=document.getElementById('mi-inp').value.trim();if(!v||IL.indexOf(v)!==-1)return;IL.push(v);/* 同步新增至成分展開對照表（規格書名稱、成分展開預設空白）*/if(!ING_SPEC_NAMES[v])ING_SPEC_NAMES[v]={label:'',expand:''};document.getElementById('mi-inp').value='';renderManage();renderIngSpecTable();}
+
+function renderBomEdit(){
+  var series=document.getElementById('mb-series-sel').value;
+  var area=document.getElementById('bom-edit-area');
+  if(!area)return;
+  if(!series){area.innerHTML='<span style="color:#bbb">請先選擇系列</span>';return}
+  if(!BOM[series]) BOM[series]=[];
+  var ings=BOM[series];
+  area.innerHTML='';
+
+  /* ── 可調整順序的原料列表（每列有上/下/刪除/選單） ── */
+  var listWrap=document.createElement('div');
+  listWrap.style.cssText='display:flex;flex-direction:column;gap:5px;margin-bottom:10px';
+
+  function buildIngRow(idx){
+    var ing=ings[idx];
+    var row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:6px;padding:4px 8px;background:#fff;border:1px solid #e0e0e0;border-radius:7px';
+
+    /* 拖把icon */
+    var grip=document.createElement('span');
+    grip.textContent='⠿';grip.style.cssText='color:#ccc;cursor:grab;font-size:16px;flex-shrink:0;user-select:none';
+
+    /* 原料選單 */
+    var sel=document.createElement('select');
+    sel.style.cssText='flex:1;height:28px;padding:0 6px;border:1px solid #e0e0e0;border-radius:5px;font-size:12px;font-family:inherit';
+    sel.innerHTML='<option value="">— 選擇原料 —</option>';
+    IL.forEach(function(i){sel.innerHTML+='<option value="'+esc(i)+'"'+(i===ing?' selected':'')+'>'+i+'</option>';});
+    sel.addEventListener('change',function(){BOM[series][idx]=sel.value;});
+
+    /* 上移 */
+    var upBtn=document.createElement('button');upBtn.textContent='↑';
+    upBtn.style.cssText='height:26px;width:26px;border:1px solid #ddd;border-radius:4px;background:#fff;cursor:pointer;font-size:13px;flex-shrink:0';
+    upBtn.disabled=(idx===0);
+    if(idx===0) upBtn.style.color='#ccc';
+    upBtn.onclick=function(){
+      if(idx===0)return;
+      var tmp=ings[idx-1];ings[idx-1]=ings[idx];ings[idx]=tmp;
+      renderBomEdit();
+    };
+
+    /* 下移 */
+    var dnBtn=document.createElement('button');dnBtn.textContent='↓';
+    dnBtn.style.cssText='height:26px;width:26px;border:1px solid #ddd;border-radius:4px;background:#fff;cursor:pointer;font-size:13px;flex-shrink:0';
+    dnBtn.disabled=(idx===ings.length-1);
+    if(idx===ings.length-1) dnBtn.style.color='#ccc';
+    dnBtn.onclick=function(){
+      if(idx===ings.length-1)return;
+      var tmp=ings[idx+1];ings[idx+1]=ings[idx];ings[idx]=tmp;
+      renderBomEdit();
+    };
+
+    /* 刪除 */
+    var rmBtn=document.createElement('button');rmBtn.textContent='×';
+    rmBtn.style.cssText='height:26px;width:26px;border:1px solid #f0c0b0;border-radius:4px;background:#fff;color:#cc5533;cursor:pointer;font-size:14px;flex-shrink:0';
+    rmBtn.onclick=function(){BOM[series].splice(idx,1);renderBomEdit();};
+
+    row.appendChild(grip);row.appendChild(sel);row.appendChild(upBtn);row.appendChild(dnBtn);row.appendChild(rmBtn);
+    return row;
+  }
+
+  if(ings.length===0){
+    var em=document.createElement('span');em.style.cssText='color:#bbb;font-size:12px';em.textContent='尚無原料，請從下方新增';
+    listWrap.appendChild(em);
+  }else{
+    ings.forEach(function(_,i){listWrap.appendChild(buildIngRow(i));});
+  }
+  area.appendChild(listWrap);
+
+  /* ── 新增原料 ── */
+  var addRow=document.createElement('div');addRow.className='add-row';
+  var sel=document.createElement('select');
+  sel.style.cssText='flex:1;height:32px;padding:0 10px;border:1px solid #ddd;border-radius:7px;font-size:13px;font-family:inherit';
+  sel.innerHTML='<option value="">— 從原料清單選擇 —</option>';
+  IL.forEach(function(i){sel.innerHTML+='<option value="'+esc(i)+'">'+i+'</option>';});
+  var addBtn=document.createElement('button');addBtn.textContent='＋ 加入';
+  addBtn.style.cssText='height:32px;padding:0 13px;border:1px solid #ddd;border-radius:7px;background:#fff;font-size:13px;cursor:pointer;white-space:nowrap';
+  addBtn.onclick=function(){
+    var v=sel.value;if(!v)return;
+    if(BOM[series].indexOf(v)===-1) BOM[series].push(v);
+    sel.value='';renderBomEdit();
+  };
+  addRow.appendChild(sel);addRow.appendChild(addBtn);
+  area.appendChild(addRow);
+}
+
+/* ══ 產品配方表（製程參數）══
+   儲存結構：PROD_PARAMS[series][prodKey] = {params 物件}
+   預設值（所有產品共用）：
+   - 粉類溫度 25℃以下
+   - 練水溫度 13℃以下
+   - 麵糰溫度 28℃以下
+   - 練水鹽度 13%以下
+   - 混合時間(空粉) 3分鐘以下
+   - 攪拌時間(粉+液) 7~20分鐘
+══════════════════════════ */
+var DEFAULT_PARAMS = {
+  flourTemp:    {label:'粉類溫度',     val:'25',  unit:'℃以下',  note:''},
+  waterTemp:    {label:'練水溫度',     val:'13',  unit:'℃以下',  note:''},
+  doughTemp:    {label:'麵糰溫度',     val:'28',  unit:'℃以下',  note:''},
+  waterSalt:    {label:'練水鹽度',     val:'13',  unit:'%以下',   note:''},
+  mixTime:      {label:'混合時間(空粉)',val:'3',   unit:'分鐘以下', note:''},
+  kneadTime:    {label:'攪拌時間(粉+液)',val:'7~20',unit:'分鐘',  note:''},
+  bandThick:    {label:'麵帶厚度',     val:'視產品屬性調整',    unit:'mm',      note:''},
+  compThick:    {label:'複合厚度',     val:'視產品屬性調整',    unit:'mm',      note:''},
+  rollThick:    {label:'壓延厚度',     val:'視產品屬性調整',    unit:'mm',      note:''},
+};
+var PROD_PARAMS = {}; /* {series: {prodKey: {key: val, ...}}} */
+
+function getProdParam(series, prodKey, key){
+  if(PROD_PARAMS[series] && PROD_PARAMS[series][prodKey] && PROD_PARAMS[series][prodKey][key] !== undefined)
+    return PROD_PARAMS[series][prodKey][key];
+  return DEFAULT_PARAMS[key] ? DEFAULT_PARAMS[key].val : '';
+}
+function setProdParam(series, prodKey, key, val){
+  if(!PROD_PARAMS[series]) PROD_PARAMS[series]={};
+  if(!PROD_PARAMS[series][prodKey]) PROD_PARAMS[series][prodKey]={};
+  PROD_PARAMS[series][prodKey][key]=val;
+}
+
+function onPPSeriesChange(){
+  var series=document.getElementById('pp-series-sel').value;
+  var prodSel=document.getElementById('pp-prod-sel');
+  var area=document.getElementById('prod-param-area');
+  if(!prodSel)return;
+  prodSel.innerHTML='<option value="">— 選擇產品 —</option>';
+  if(!series){area.innerHTML='<span style="color:#bbb">請先選擇系列</span>';return;}
+  var prods=SD[series]||[];
+  prods.forEach(function(p){
+    prodSel.innerHTML+='<option value="'+esc(p)+'">'+fullProdName(series,p)+'</option>';
+  });
+  prodSel.value='';
+  area.innerHTML='<span style="color:#bbb">請選擇產品</span>';
+}
+
+function renderProdParam(){
+  var series=document.getElementById('pp-series-sel').value;
+  var prod=document.getElementById('pp-prod-sel').value;
+  var area=document.getElementById('prod-param-area');
+  if(!area)return;
+  if(!series||!prod){area.innerHTML='<span style="color:#bbb">請先選擇系列與產品</span>';return;}
+
+  var displayProd=fullProdName(series,prod);
+  area.innerHTML='';
+
+  var hint=document.createElement('div');
+  hint.style.cssText='font-size:11px;color:#5588cc;background:#eef4fb;border:1px solid #c0d4ee;border-radius:6px;padding:6px 10px;margin-bottom:8px';
+  hint.innerHTML='<b>'+esc(displayProd)+'</b>　製程參數（可依產品屬性調整，空白時使用預設值）';
+  area.appendChild(hint);
+
+  var tbl=document.createElement('table');
+  tbl.className='param-table';
+  var thead=document.createElement('thead');
+  thead.innerHTML='<tr><th class="param-name">製程項目</th><th class="param-val">預設數值</th><th>單位</th><th>備注</th></tr>';
+  tbl.appendChild(thead);
+  var tbody=document.createElement('tbody');
+
+  Object.keys(DEFAULT_PARAMS).forEach(function(key){
+    var def=DEFAULT_PARAMS[key];
+    var cur=getProdParam(series,prod,key);
+    var tr=document.createElement('tr');
+    /* 名稱 */
+    var tdN=document.createElement('td');tdN.className='param-name';
+    tdN.textContent=def.label;
+    /* 數值輸入 */
+    var tdV=document.createElement('td');tdV.className='param-val';
+    var inp=document.createElement('input');
+    inp.type='text';inp.value=cur;inp.placeholder=def.val;
+    inp.addEventListener('input',(function(k,s,p,inp){return function(){setProdParam(s,p,k,inp.value||'');};})(key,series,prod,inp));
+    tdV.appendChild(inp);
+    /* 單位 */
+    var tdU=document.createElement('td');tdU.textContent=def.unit;tdU.style.cssText='white-space:nowrap;color:#555;font-size:11px';
+    /* 備注（可自由輸入） */
+    var tdNote=document.createElement('td');
+    var noteInp=document.createElement('input');
+    noteInp.type='text';noteInp.style.width='100%';
+    noteInp.placeholder='備注（可選填）';
+    /* 讀取備注 */
+    var noteKey=key+'_note';
+    noteInp.value=getProdParam(series,prod,noteKey);
+    noteInp.addEventListener('input',(function(nk,s,p,ni){return function(){setProdParam(s,p,nk,ni.value);};})(noteKey,series,prod,noteInp));
+    tdNote.appendChild(noteInp);
+
+    tr.appendChild(tdN);tr.appendChild(tdV);tr.appendChild(tdU);tr.appendChild(tdNote);
+    tbody.appendChild(tr);
+  });
+
+  tbl.appendChild(tbody);
+  area.appendChild(tbl);
+
+  /* 白蓮烏龍麵系列：加入熟成時間欄位 */
+  if(series.indexOf('白蓮烏龍麵')!==-1){
+    var ripeHdr=document.createElement('div');
+    ripeHdr.style.cssText='margin-top:10px;font-size:11px;font-weight:700;color:#6a4a2a;background:#fdf0e0;border:1px solid #e8c8a0;border-radius:6px;padding:6px 10px;margin-bottom:6px';
+    ripeHdr.innerHTML='🕐 熟成時間（白蓮烏龍麵系列專用）';
+    area.appendChild(ripeHdr);
+
+    var ripeTbl=document.createElement('table');
+    ripeTbl.className='param-table';
+    var ripeHead=document.createElement('thead');
+    ripeHead.innerHTML='<tr><th class="param-name">熟成項目</th><th class="param-val">時間（分鐘）</th><th>說明</th><th>備注</th></tr>';
+    ripeTbl.appendChild(ripeHead);
+    var ripeTbody=document.createElement('tbody');
+
+    var ripeItems=[
+      {key:'ripe1',label:'一次熟成',defaultVal:'30',note:'靜置熟成'},
+      {key:'ripe2',label:'二次熟成',defaultVal:'30',note:'靜置熟成'},
+    ];
+    ripeItems.forEach(function(item){
+      var tr=document.createElement('tr');
+      var tdN=document.createElement('td');tdN.className='param-name';tdN.textContent=item.label;
+      var tdV=document.createElement('td');tdV.className='param-val';
+      var inp=document.createElement('input');
+      inp.type='number';inp.min='0';
+      inp.value=getProdParam(series,prod,item.key)||item.defaultVal;
+      inp.placeholder=item.defaultVal;
+      inp.addEventListener('input',(function(k,s,p,i){return function(){setProdParam(s,p,k,i.value);};})(item.key,series,prod,inp));
+      tdV.appendChild(inp);
+      var tdU=document.createElement('td');tdU.textContent='分鐘';tdU.style.cssText='white-space:nowrap;color:#555;font-size:11px';
+      var tdNote=document.createElement('td');
+      var noteInp=document.createElement('input');
+      noteInp.type='text';noteInp.style.width='100%';
+      noteInp.placeholder=item.note;
+      var noteKey=item.key+'_note';
+      noteInp.value=getProdParam(series,prod,noteKey)||item.note;
+      noteInp.addEventListener('input',(function(nk,s,p,ni){return function(){setProdParam(s,p,nk,ni.value);};})(noteKey,series,prod,noteInp));
+      tdNote.appendChild(noteInp);
+      tr.appendChild(tdN);tr.appendChild(tdV);tr.appendChild(tdU);tr.appendChild(tdNote);
+      ripeTbody.appendChild(tr);
+    });
+    ripeTbl.appendChild(ripeTbody);
+    area.appendChild(ripeTbl);
+  }
+}
+
+/* ══ 原料用量換算表 ══ */
+function onCalcSeriesChange(keepProd){
+  var series=document.getElementById('mc-series-sel').value;
+  var prodSel=document.getElementById('mc-prod-sel');
+  var area=document.getElementById('calc-table-area');
+  if(!prodSel)return;
+  prodSel.innerHTML='<option value="">— 選擇產品 —</option>';
+  if(!series){area.innerHTML='<span style="color:#bbb">請先選擇系列</span>';return;}
+  var prods=SD[series]||[];
+  var isKgSeries=(series.indexOf('杜蘭生麵帶')!==-1);
+  prods.forEach(function(p){
+    var display=fullProdName(series,p);
+    prodSel.innerHTML+='<option value="'+esc(p)+'">'+display+'</option>';
+  });
+  if(!keepProd) prodSel.value='';
+  renderCalcTable();
+}
+
+function renderCalcTable(){
+  var series=document.getElementById('mc-series-sel').value;
+  var prod=document.getElementById('mc-prod-sel').value;
+  var area=document.getElementById('calc-table-area');
+  if(!area)return;
+  if(!series||!prod){area.innerHTML='<span style="color:#bbb">請先選擇系列與產品</span>';return;}
+
+  /* 依產品名稱判斷是否為生麵帶（公斤模式） */
+  var isKgProd=(prod.indexOf('生麵帶')!==-1||prod.indexOf('#1.5mm')!==-1);
+  var qty=1;
+  var unit=isKgProd?'公斤':'球';
+  var displayProd=fullProdName(series,prod);
+
+  var results=calcFormula(series,displayProd,qty,unit);
+  if(!results.length){
+    area.innerHTML='<span style="color:#bbb">此系列無配方資料，請至「預製配方表」設定</span>';
+    return;
+  }
+
+  /* 依重量由大到小排序（玉米澱粉固定最後） */
+  var starchName='台榮玉米澱粉25KG(製麵專用)';
+  var starchItem=null;
+  var mainItems=[];
+  results.forEach(function(r){
+    if(r.name===starchName) starchItem=r;
+    else mainItems.push(r);
+  });
+  mainItems.sort(function(a,b){return b.grams-a.grams;});
+  var sorted=starchItem?mainItems.concat([starchItem]):mainItems;
+
+  var total=0;
+  sorted.forEach(function(r){total+=r.grams;});
+
+  /* 建立表格 */
+  var unitLabel=isKgProd?'每1公斤麵帶':'每1球（'+prod+'）';
+  var html='<div style="font-size:12px;color:#4a7a5a;background:#eaf7f0;border:1px solid #b8e0c8;border-radius:6px;padding:6px 10px;margin-bottom:8px">'+
+    '<b>'+esc(displayProd)+'</b>　'+unitLabel+'的原料用量（依重量排序）</div>';
+
+  html+='<table style="width:100%;border-collapse:collapse;font-size:12px">'+
+    '<thead><tr>'+
+    '<th style="text-align:left;padding:5px 8px;border-bottom:2px solid #ddd;color:#666;font-weight:600">原料</th>'+
+    '<th style="text-align:right;padding:5px 8px;border-bottom:2px solid #ddd;color:#666;font-weight:600;width:90px">重量(g)</th>'+
+    '<th style="text-align:right;padding:5px 8px;border-bottom:2px solid #ddd;color:#666;font-weight:600;width:70px">占比(%)</th>'+
+    '</tr></thead><tbody>';
+
+  sorted.forEach(function(r,i){
+    var pct=total>0?((r.grams/total)*100).toFixed(1):'0';
+    var bg=(i%2===0)?'#fafaf8':'#fff';
+    var isStarch=(r.name===starchName);
+    var style='background:'+bg+';'+(isStarch?'color:#888;font-style:italic;':'');
+    html+='<tr style="'+style+'">'+
+      '<td style="padding:5px 8px;border-bottom:1px solid #eee">'+esc(r.name)+(isStarch?' <span style="font-size:10px;color:#bbb">（後加）</span>':'')+'</td>'+
+      '<td style="text-align:right;padding:5px 8px;border-bottom:1px solid #eee;font-weight:600">'+r.grams.toLocaleString()+'</td>'+
+      '<td style="text-align:right;padding:5px 8px;border-bottom:1px solid #eee;color:#888">'+pct+'%</td>'+
+    '</tr>';
+  });
+
+  html+='<tr style="background:#f0f0ee;font-weight:700">'+
+    '<td style="padding:5px 8px;border-top:2px solid #ddd">合計</td>'+
+    '<td style="text-align:right;padding:5px 8px;border-top:2px solid #ddd">'+total.toLocaleString()+'</td>'+
+    '<td style="text-align:right;padding:5px 8px;border-top:2px solid #ddd;color:#888">100%</td>'+
+  '</tr></tbody></table>';
+
+  area.innerHTML=html;
+}
+
+
+/* ══ 配方計算 ══ */
+/* ══ 生產模式 ══ */
+var PROD_MODE = 'order'; /* 'order'=接單, 'prefab'=預製 */
+
+function setMode(mode){
+  PROD_MODE = mode;
+  var btnOrder=document.getElementById('mode-order');
+  var btnPrefab=document.getElementById('mode-prefab');
+  var hint=document.getElementById('mode-hint-prefab');
+  if(mode==='order'){
+    btnOrder.style.background='#1a1a1a';btnOrder.style.color='#fff';
+    btnPrefab.style.background='#f0f0ee';btnPrefab.style.color='#888';
+    if(hint)hint.style.display='none';
+  }else{
+    btnPrefab.style.background='#1a1a1a';btnPrefab.style.color='#fff';
+    btnOrder.style.background='#f0f0ee';btnOrder.style.color='#888';
+    if(hint)hint.style.display='block';
+  }
+  /* 更新各組訂單卡片標籤文字 */
+  renderGroups();
+}
+
+/* 預製生產計算：
+   輸入：粉類全部重量(g)
+   粉類各 = grainTotal × 粉類比例
+   水類添加物 = grainTotal × 各比例（基數=粉類全部重量）
+   水類全部重量 = grainTotal × waterRatio
+   純水 = 水類全部重量 - 水類添加物合計
+*/
+function calcFormulaByGrain(series, prodKey, grainTotal){
+  var fKey = series;
+  if(series === '清和軒 杜蘭義大利麵/生麵帶'){
+    var isNoodle=(prodKey.indexOf('#1.5mm')!==-1||prodKey.indexOf('生麵帶')!==-1);
+    fKey=isNoodle?'清和軒 杜蘭生麵帶':'清和軒 杜蘭義大利麵';
+  }
+  var f=FORMULA[fKey]||FORMULA[prodKey];
+  if(!f||!grainTotal) return [];
+
+  var waterRatio=f.waterRatio||0.38;
+  var results=[];
+
+  /* 固定順序：粉類→鹼水/鹼粉→岩鹽→酒精→水→玉米澱粉 */
+  /* 1. 粉類（基數=粉類全部重量） */
+  (f.grains||[]).forEach(function(g){
+    results.push({name:g.name,grams:Math.round(grainTotal*g.ratio)});
+  });
+
+  /* 2. 水類添加物（基數=粉類全部重量） */
+  var ORDER_WATER=['鹼粉AT-65 25KG(製麵專用)','建鹽岩鹽1KG','ETHANOL 95%景明酒精(食用級)20L(製麵專用)'];
+  var waterAddTotal=0;
+  ORDER_WATER.forEach(function(oName){
+    (f.water_additives||[]).forEach(function(a){
+      if(a.name===oName){
+        var g=Math.round(grainTotal*a.ratio);
+        waterAddTotal+=g;
+        results.push({name:a.name,grams:g});
+      }
+    });
+  });
+  (f.water_additives||[]).forEach(function(a){
+    if(ORDER_WATER.indexOf(a.name)===-1){
+      var g=Math.round(grainTotal*a.ratio);
+      waterAddTotal+=g;
+      results.push({name:a.name,grams:g});
+    }
+  });
+
+  /* 3. 純水 = 粉類全部重量 × waterRatio - 水類添加物合計 */
+  var waterGrams=Math.round(grainTotal*waterRatio)-waterAddTotal;
+  if(waterGrams>0) results.push({name:'水',grams:waterGrams});
+
+  /* 4. 玉米澱粉：預製生產模式下不自動計算（需依實際情況手動填入） */
+  /* 玉米澱粉略過，讓使用者手動填寫 */
+
+  return results;
+}
+
+function calcFormula(series, prodKey, qty, unit){
+  /* 計算邏輯：
+     【一般麵條（球）】
+       預估總重 = 球數 × 每球重量(g)
+       粉類總重 = 預估總重 / (1 + 水的占比)
+       各粉類   = 粉類總重 × 比例
+       水類添加物（鹼水/鹽/酒精）= 預估總重 × 比例
+       純水     = 預估總重 × 水占比 - 水類添加物合計
+       玉米澱粉 = 球數 × 每球公克數
+     【杜蘭生麵帶（公斤）】
+       預估總重 = 下單公斤數 × 1000（g） = 粉類全部重量（不再除以水占比）
+       各粉類   = 預估總重 × 比例
+       水類添加物 = 預估總重 × 比例
+       純水     = 預估總重 × 水占比 - 水類添加物合計
+       玉米澱粉 = 下單公斤數 × 1000 × (1+水占比) / 100 × 8
+  */
+  /* 杜蘭義大利麵/生麵帶：依 prodKey 判斷用哪個配方 */
+  var fKey = series;
+  if(series === '清和軒 杜蘭義大利麵/生麵帶'){
+    var isNoodle = (prodKey.indexOf('#1.5mm')!==-1 || prodKey.indexOf('生麵帶')!==-1);
+    fKey = isNoodle ? '清和軒 杜蘭生麵帶' : '清和軒 杜蘭義大利麵';
+  }
+  var f = FORMULA[fKey] || FORMULA[prodKey];
+  if(!f) return [];
+
+  var totalGrams = 0;
+  var isKgMode = (unit === '公斤');
+  if(isKgMode){
+    totalGrams = qty * 1000;
+  } else {
+    /* 從 prodKey 末3位取每球重量（如 "夢之力直麺・14130" → 130g） */
+    var ballW = 0;
+    var m = String(prodKey).match(/(\d{3})(?:[^\d].*)?$/);
+    if(m) ballW = parseInt(m[1]);
+    if(!ballW) ballW = 130;
+    totalGrams = qty * ballW;
+  }
+
+  if(!totalGrams) return [];
+
+  var waterRatio = f.waterRatio || 0.38;
+  /* 生麵帶（公斤模式）：預估總重 = 粉類全部重量，不再除以 (1+水占比) */
+  var grainTotal = (isKgMode && f.starchPerKg) ? totalGrams : totalGrams / (1 + waterRatio);
+  var results = [];
+
+  /* 固定順序：粉類 → 鹼水/鹼粉 → 岩鹽 → 酒精 → 水 → 玉米澱粉 */
+
+  /* 1. 粉類（基數 = 粉類總重） */
+  (f.grains || []).forEach(function(g){
+    results.push({name: g.name, grams: Math.round(grainTotal * g.ratio)});
+  });
+
+  /* 2. 水類添加物，依固定順序（基數 = 預估總重） */
+  var ORDER_WATER = [
+    '鹼粉AT-65 25KG(製麵專用)',
+    '建鹽岩鹽1KG',
+    'ETHANOL 95%景明酒精(食用級)20L(製麵專用)'
+  ];
+  var waterAdditiveTotal = 0;
+  ORDER_WATER.forEach(function(oName){
+    (f.water_additives || []).forEach(function(a){
+      if(a.name === oName){
+        var g = Math.round(totalGrams * a.ratio);
+        waterAdditiveTotal += g;
+        results.push({name: a.name, grams: g});
+      }
+    });
+  });
+  (f.water_additives || []).forEach(function(a){
+    if(ORDER_WATER.indexOf(a.name) === -1){
+      var g = Math.round(totalGrams * a.ratio);
+      waterAdditiveTotal += g;
+      results.push({name: a.name, grams: g});
+    }
+  });
+
+  /* 3. 純水 = 預估總重 × 水占比 - 水類添加物合計（負數則不加水） */
+  var waterGrams = Math.round(totalGrams * waterRatio) - waterAdditiveTotal;
+  if(waterGrams > 0) results.push({name: '水', grams: waterGrams});
+
+  /* 4. 後加玉米澱粉（最後） */
+  if(f.starch && !isKgMode){
+    results.push({name: '台榮玉米澱粉25KG(製麵專用)', grams: qty * f.starch});
+  } else if(f.starchPerKg && isKgMode){
+    /* 生麵帶：下單公斤數 × 1000 × (1+水占比) / 100 × 8g */
+    results.push({name: '台榮玉米澱粉25KG(製麵專用)', grams: Math.round(qty * 1000 * (1 + waterRatio) / 100 * 8)});
+  }
+
+  return results;
+}
+
+function showAddFormula(){
+  var area=document.getElementById('add-formula-area');
+  if(!area)return;
+  if(area.style.display!=='none'){area.style.display='none';return;}
+  area.style.display='block';
+  area.innerHTML='';
+
+  var title=document.createElement('div');
+  title.style.cssText='font-size:13px;font-weight:700;color:#2a4a8a;margin-bottom:12px';
+  title.textContent='新增比例表';
+  area.appendChild(title);
+
+  /* 選擇對應系列 */
+  function mkRow(labelText, elId, type, placeholder, options){
+    var row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:10px;margin-bottom:8px';
+    var lbl=document.createElement('label');
+    lbl.style.cssText='font-size:12px;color:#555;width:120px;flex-shrink:0';
+    lbl.textContent=labelText;
+    row.appendChild(lbl);
+    var el;
+    if(type==='select'){
+      el=document.createElement('select');
+      el.style.cssText='flex:1;height:30px;padding:0 8px;border:1px solid #ddd;border-radius:6px;font-size:12px;font-family:inherit';
+      el.innerHTML='<option value="">— 選擇 —</option>';
+      (options||[]).forEach(function(o){el.innerHTML+='<option value="'+o+'">'+o+'</option>';});
+    }else{
+      el=document.createElement('input');
+      el.type=type||'text';el.placeholder=placeholder||'';
+      el.style.cssText='flex:1;height:30px;padding:0 8px;border:1px solid #ddd;border-radius:6px;font-size:12px;font-family:inherit';
+    }
+    el.id=elId;
+    row.appendChild(el);
+    return row;
+  }
+
+  area.appendChild(mkRow('對應系列', 'af-series', 'select', '', Object.keys(SD)));
+  area.appendChild(mkRow('水的占比', 'af-water', 'number', '例：0.38'));
+
+  /* 粉類 */
+  var grainHdr=document.createElement('div');
+  grainHdr.style.cssText='font-size:11px;font-weight:700;color:#666;margin:10px 0 6px;padding:4px 8px;background:#e8e8e8;border-radius:4px';
+  grainHdr.textContent='粉類原料（比例 × 粉類總重）';
+  area.appendChild(grainHdr);
+  var grainList=document.createElement('div');grainList.id='af-grains';area.appendChild(grainList);
+  function addGrainRow(){
+    var row=document.createElement('div');
+    row.style.cssText='display:flex;gap:8px;margin-bottom:6px;align-items:center';
+    var sel=document.createElement('select');
+    sel.style.cssText='flex:2;height:28px;padding:0 6px;border:1px solid #ddd;border-radius:5px;font-size:12px;font-family:inherit';
+    sel.innerHTML='<option value="">— 選擇原料 —</option>';
+    IL.forEach(function(i){sel.innerHTML+='<option value="'+i+'">'+i+'</option>';});
+    var inp=document.createElement('input');
+    inp.type='number';inp.min='0';inp.max='1';inp.step='0.01';inp.placeholder='比例';
+    inp.style.cssText='width:80px;height:28px;padding:0 6px;border:1px solid #ddd;border-radius:5px;font-size:12px;font-family:inherit';
+    var rm=document.createElement('button');rm.textContent='×';
+    rm.style.cssText='height:28px;padding:0 8px;border:1px solid #f0c0b0;border-radius:5px;background:#fff;color:#cc5533;cursor:pointer;font-family:inherit';
+    rm.onclick=function(){row.remove();};
+    row.appendChild(sel);row.appendChild(inp);row.appendChild(rm);
+    grainList.appendChild(row);
+  }
+  addGrainRow();
+  var addGrainBtn=document.createElement('button');
+  addGrainBtn.textContent='＋ 新增粉類';
+  addGrainBtn.style.cssText='height:26px;padding:0 10px;border:1px dashed #aaa;border-radius:5px;background:transparent;font-size:12px;cursor:pointer;font-family:inherit;margin-bottom:8px';
+  addGrainBtn.onclick=addGrainRow;
+  area.appendChild(addGrainBtn);
+
+  /* 水類添加物 */
+  var waterHdr=document.createElement('div');
+  waterHdr.style.cssText='font-size:11px;font-weight:700;color:#666;margin:6px 0 6px;padding:4px 8px;background:#e8e8e8;border-radius:4px';
+  waterHdr.textContent='水類添加物（比例 × 預估總重）';
+  area.appendChild(waterHdr);
+  var waterList=document.createElement('div');waterList.id='af-waters';area.appendChild(waterList);
+  function addWaterRow(){
+    var row=document.createElement('div');
+    row.style.cssText='display:flex;gap:8px;margin-bottom:6px;align-items:center';
+    var sel=document.createElement('select');
+    sel.style.cssText='flex:2;height:28px;padding:0 6px;border:1px solid #ddd;border-radius:5px;font-size:12px;font-family:inherit';
+    sel.innerHTML='<option value="">— 選擇原料 —</option>';
+    IL.forEach(function(i){sel.innerHTML+='<option value="'+i+'">'+i+'</option>';});
+    var inp=document.createElement('input');
+    inp.type='number';inp.min='0';inp.step='0.0001';inp.placeholder='比例';
+    inp.style.cssText='width:80px;height:28px;padding:0 6px;border:1px solid #ddd;border-radius:5px;font-size:12px;font-family:inherit';
+    var rm=document.createElement('button');rm.textContent='×';
+    rm.style.cssText='height:28px;padding:0 8px;border:1px solid #f0c0b0;border-radius:5px;background:#fff;color:#cc5533;cursor:pointer;font-family:inherit';
+    rm.onclick=function(){row.remove();};
+    row.appendChild(sel);row.appendChild(inp);row.appendChild(rm);
+    waterList.appendChild(row);
+  }
+  addWaterRow();
+  var addWaterBtn=document.createElement('button');
+  addWaterBtn.textContent='＋ 新增水類添加物';
+  addWaterBtn.style.cssText='height:26px;padding:0 10px;border:1px dashed #aaa;border-radius:5px;background:transparent;font-size:12px;cursor:pointer;font-family:inherit;margin-bottom:8px';
+  addWaterBtn.onclick=addWaterRow;
+  area.appendChild(addWaterBtn);
+
+  /* 玉米澱粉 & 單位 */
+  area.appendChild(mkRow('玉米澱粉(每球g)', 'af-starch', 'number', '例：6'));
+  var unitRow=document.createElement('div');
+  unitRow.style.cssText='display:flex;align-items:center;gap:10px;margin-bottom:12px';
+  var unitLbl=document.createElement('label');unitLbl.style.cssText='font-size:12px;color:#555;width:120px;flex-shrink:0';unitLbl.textContent='計算單位';
+  var unitSel=document.createElement('select');unitSel.id='af-unit';
+  unitSel.style.cssText='flex:1;height:30px;padding:0 8px;border:1px solid #ddd;border-radius:6px;font-size:12px;font-family:inherit';
+  unitSel.innerHTML='<option value="ball">球</option><option value="kg">公斤（生麵帶）</option>';
+  unitRow.appendChild(unitLbl);unitRow.appendChild(unitSel);
+  area.appendChild(unitRow);
+
+  /* 確認按鈕 */
+  var btnRow=document.createElement('div');btnRow.style.cssText='display:flex;gap:8px;justify-content:flex-end';
+  var cancelBtn=document.createElement('button');cancelBtn.textContent='取消';
+  cancelBtn.style.cssText='height:32px;padding:0 14px;border:1px solid #ddd;border-radius:7px;background:#fff;font-size:13px;cursor:pointer;font-family:inherit';
+  cancelBtn.onclick=function(){area.style.display='none';};
+  var confirmBtn=document.createElement('button');confirmBtn.textContent='✓ 儲存比例表';
+  confirmBtn.style.cssText='height:32px;padding:0 14px;border:none;border-radius:7px;background:#1a1a1a;color:#fff;font-size:13px;cursor:pointer;font-family:inherit';
+  confirmBtn.onclick=function(){
+    var series=document.getElementById('af-series').value;
+    var waterR=parseFloat(document.getElementById('af-water').value)||0;
+    var starch=parseFloat(document.getElementById('af-starch').value)||6;
+    var unit=document.getElementById('af-unit').value;
+    if(!series){alert('請選擇對應系列');return;}
+
+    var grains=[];
+    document.querySelectorAll('#af-grains > div').forEach(function(row){
+      var sel=row.querySelector('select');var inp=row.querySelector('input');
+      if(sel&&sel.value&&inp&&inp.value) grains.push({name:sel.value,ratio:parseFloat(inp.value)||0});
+    });
+    var waters=[];
+    document.querySelectorAll('#af-waters > div').forEach(function(row){
+      var sel=row.querySelector('select');var inp=row.querySelector('input');
+      if(sel&&sel.value&&inp&&inp.value) waters.push({name:sel.value,ratio:parseFloat(inp.value)||0});
+    });
+    if(!grains.length){alert('請至少新增一項粉類原料');return;}
+
+    var isKg=(unit==='kg');
+    FORMULA[series]={
+      waterRatio:waterR,
+      grains:grains,
+      water_additives:waters,
+      starch:isKg?null:starch,
+      starchPerKg:isKg?true:null,
+      unit:isKg?'kg':'ball'
+    };
+    alert('✅ 比例表已儲存！');
+    area.style.display='none';
+    /* 自動選到此系列 */
+    var mfSel=document.getElementById('mf-series-sel');
+    if(mfSel){mfSel.value=series;renderFormulaEdit();}
+    renderManage();
+  };
+  btnRow.appendChild(cancelBtn);btnRow.appendChild(confirmBtn);
+  area.appendChild(btnRow);
+}
+
+function renderFormulaEdit(){
+  var series = document.getElementById('mf-series-sel').value;
+  var area = document.getElementById('formula-edit-area');
+  if(!area) return;
+  if(!series){ area.innerHTML='<span style="color:#bbb">請先選擇系列</span>'; return; }
+  
+  var f = FORMULA[series];
+  if(!f){ area.innerHTML='<span style="color:#bbb">此系列尚無配方資料</span>'; return; }
+  
+  area.innerHTML = '';
+  
+  /* 水的占比 */
+  var hintDiv = document.createElement('div');
+  hintDiv.className = 'calc-hint';
+  hintDiv.innerHTML = '計算邏輯：預估總重 ÷ (1 + 水的占比) = 粉類總重 → 各粉類 = 粉類總重 × 比例';
+  area.appendChild(hintDiv);
+  
+  /* 表格 */
+  var tbl = document.createElement('table');
+  tbl.className = 'formula-table';
+  tbl.innerHTML = '<thead><tr><th style="width:55%">原料</th><th style="width:20%">比例</th><th style="width:25%">說明</th></tr></thead>';
+  var tbody = document.createElement('tbody');
+  
+  /* 水的占比列 */
+  var tr0 = document.createElement('tr');
+  tr0.innerHTML = '<td colspan="3" class="formula-section">水的占比（影響所有計算）</td>';
+  tbody.appendChild(tr0);
+  var trW = document.createElement('tr');
+  var wInp = document.createElement('input');
+  wInp.type='number'; wInp.min='0'; wInp.max='1'; wInp.step='0.01';
+  wInp.value = f.waterRatio;
+  wInp.addEventListener('change', function(){ f.waterRatio = parseFloat(wInp.value)||0.38; });
+  var tdWN = document.createElement('td'); tdWN.textContent='水的占比';
+  var tdWV = document.createElement('td'); tdWV.appendChild(wInp);
+  var tdWH = document.createElement('td'); tdWH.style.fontSize='11px'; tdWH.style.color='#888'; tdWH.textContent='預設可調整';
+  trW.appendChild(tdWN); trW.appendChild(tdWV); trW.appendChild(tdWH);
+  tbody.appendChild(trW);
+  
+  /* 粉類 */
+  var trPH = document.createElement('tr');
+  trPH.innerHTML = '<td colspan="3" class="formula-section">粉類（比例 × 粉類總重）</td>';
+  tbody.appendChild(trPH);
+  (f.grains||[]).forEach(function(g, i){
+    var tr = document.createElement('tr');
+    var inp = document.createElement('input');
+    inp.type='number'; inp.min='0'; inp.max='1'; inp.step='0.001'; inp.value=g.ratio;
+    inp.addEventListener('change', function(){ f.grains[i].ratio = parseFloat(inp.value)||0; });
+    var tdN = document.createElement('td'); tdN.textContent=g.name;
+    var tdV = document.createElement('td'); tdV.appendChild(inp);
+    var tdH = document.createElement('td');
+    tdH.style.cssText='font-size:11px;color:#888';
+    tdH.textContent = Math.round(g.ratio*100)+'%';
+    inp.addEventListener('input', function(){ tdH.textContent = Math.round((parseFloat(inp.value)||0)*100)+'%'; });
+    tr.appendChild(tdN); tr.appendChild(tdV); tr.appendChild(tdH);
+    tbody.appendChild(tr);
+  });
+  
+  /* 水類添加物 */
+  var trAH = document.createElement('tr');
+  trAH.innerHTML = '<td colspan="3" class="formula-section">水類添加物（比例 × 預估總重）</td>';
+  tbody.appendChild(trAH);
+  (f.water_additives||[]).forEach(function(a, i){
+    var tr = document.createElement('tr');
+    var inp = document.createElement('input');
+    inp.type='number'; inp.min='0'; inp.step='0.001'; inp.value=a.ratio;
+    inp.addEventListener('change', function(){ f.water_additives[i].ratio = parseFloat(inp.value)||0; });
+    var tdN = document.createElement('td'); tdN.textContent=a.name;
+    var tdV = document.createElement('td'); tdV.appendChild(inp);
+    var tdH = document.createElement('td');
+    tdH.style.cssText='font-size:11px;color:#888';
+    tdH.textContent = (a.ratio*100).toFixed(1)+'%';
+    tr.appendChild(tdN); tr.appendChild(tdV); tr.appendChild(tdH);
+    tbody.appendChild(tr);
+  });
+  
+  /* 玉米澱粉 */
+  var trSH = document.createElement('tr');
+  trSH.innerHTML = '<td colspan="3" class="formula-section">後加（台榮玉米澱粉）</td>';
+  tbody.appendChild(trSH);
+  var isKgFormula = f.starchPerKg===true;
+  var trS = document.createElement('tr');
+  var tdSN = document.createElement('td'); tdSN.textContent='台榮玉米澱粉25KG(製麵專用)';
+  var tdSV = document.createElement('td');
+  var tdSH = document.createElement('td'); tdSH.style.cssText='font-size:11px;color:#888';
+  if(isKgFormula){
+    /* 生麵帶：依實際輸入(公斤)*(1+水的占比)/100*8，不可調整 */
+    var sLabel = document.createElement('span');
+    sLabel.style.cssText='font-size:11px;color:#2a7a4a';
+    sLabel.textContent='依實際輸入(公斤)×1000×(1+水占比)÷100×8';
+    tdSV.appendChild(sLabel);
+    tdSH.textContent='固定公式，不可調整';
+  }else{
+    var sInp = document.createElement('input');
+    sInp.type='number'; sInp.min='0'; sInp.value = f.starch||6;
+    sInp.addEventListener('change', function(){ f.starch = parseFloat(sInp.value)||6; });
+    tdSV.appendChild(sInp);
+    tdSH.textContent='每球公克數';
+  }
+  trS.appendChild(tdSN); trS.appendChild(tdSV); trS.appendChild(tdSH);
+  tbody.appendChild(trS);
+  
+  tbl.appendChild(tbody);
+  area.appendChild(tbl);
+
+  /* 白蓮烏龍麵系列：加入熟成時間欄位 */
+  if(series.indexOf('白蓮烏龍麵')!==-1){
+    var ripeHdr=document.createElement('div');
+    ripeHdr.style.cssText='margin-top:10px;font-size:11px;font-weight:700;color:#6a4a2a;background:#fdf0e0;border:1px solid #e8c8a0;border-radius:6px;padding:6px 10px;margin-bottom:6px';
+    ripeHdr.innerHTML='🕐 熟成時間（白蓮烏龍麵系列專用）';
+    area.appendChild(ripeHdr);
+
+    var ripeTbl=document.createElement('table');
+    ripeTbl.className='param-table';
+    var ripeHead=document.createElement('thead');
+    ripeHead.innerHTML='<tr><th class="param-name">熟成項目</th><th class="param-val">時間（分鐘）</th><th>說明</th><th>備注</th></tr>';
+    ripeTbl.appendChild(ripeHead);
+    var ripeTbody=document.createElement('tbody');
+
+    var ripeItems=[
+      {key:'ripe1',label:'一次熟成',defaultVal:'30',note:'靜置熟成'},
+      {key:'ripe2',label:'二次熟成',defaultVal:'30',note:'靜置熟成'},
+    ];
+    ripeItems.forEach(function(item){
+      var tr=document.createElement('tr');
+      var tdN=document.createElement('td');tdN.className='param-name';tdN.textContent=item.label;
+      var tdV=document.createElement('td');tdV.className='param-val';
+      var inp=document.createElement('input');
+      inp.type='number';inp.min='0';
+      inp.value=getProdParam(series,prod,item.key)||item.defaultVal;
+      inp.placeholder=item.defaultVal;
+      inp.addEventListener('input',(function(k,s,p,i){return function(){setProdParam(s,p,k,i.value);};})(item.key,series,prod,inp));
+      tdV.appendChild(inp);
+      var tdU=document.createElement('td');tdU.textContent='分鐘';tdU.style.cssText='white-space:nowrap;color:#555;font-size:11px';
+      var tdNote=document.createElement('td');
+      var noteInp=document.createElement('input');
+      noteInp.type='text';noteInp.style.width='100%';
+      noteInp.placeholder=item.note;
+      var noteKey=item.key+'_note';
+      noteInp.value=getProdParam(series,prod,noteKey)||item.note;
+      noteInp.addEventListener('input',(function(nk,s,p,ni){return function(){setProdParam(s,p,nk,ni.value);};})(noteKey,series,prod,noteInp));
+      tdNote.appendChild(noteInp);
+      tr.appendChild(tdN);tr.appendChild(tdV);tr.appendChild(tdU);tr.appendChild(tdNote);
+      ripeTbody.appendChild(tr);
+    });
+    ripeTbl.appendChild(ripeTbody);
+    area.appendChild(ripeTbl);
+  }
+}
+
+/* 對各組訂單自動套用配方計算重量 */
+/* 靜默版（預製生產）：輸入粉類重量時自動計算 */
+function autoCalcFormulaByGrain(gid, grainTotal){
+  var g=groups.find(function(x){return x.id===gid;});
+  if(!g||!g.prod){
+    /* 存入 grainTotal 等產品選好後再觸發 */
+    if(g) g._pendingGrain=grainTotal;
+    return;
+  }
+  var series=document.getElementById('series-sel')?document.getElementById('series-sel').value:'';
+  var results=calcFormulaByGrain(series,g.prod,grainTotal);
+  if(!results.length) return;
+  results.forEach(function(r){if(IL.indexOf(r.name)===-1) IL.push(r.name);});
+  var colIdx=groups.findIndex(function(x){return x.id===gid;});
+  var trs=document.querySelectorAll('#ing-tbody tr');
+  trs.forEach(function(tr){
+    var inputs=tr.querySelectorAll('input.qty');
+    if(inputs[colIdx]){inputs[colIdx].value='';inputs[colIdx].dispatchEvent(new Event('input'));}
+  });
+  var pending=[];
+  results.forEach(function(r){
+    var found=false;
+    trs.forEach(function(tr){
+      var sel=tr.querySelector('select');
+      if(sel&&sel.value===r.name){
+        var inputs=tr.querySelectorAll('input.qty');
+        if(inputs[colIdx]){inputs[colIdx].value=r.grams;inputs[colIdx].dispatchEvent(new Event('input'));}
+        found=true;
+      }
+    });
+    if(!found) pending.push(r);
+  });
+  if(pending.length){
+    pending.forEach(function(r){var row={id:uid(),name:r.name};ingRows.push(row);appendIngTr(row);});
+    setTimeout(function(){
+      var newTrs=document.querySelectorAll('#ing-tbody tr');
+      pending.forEach(function(r){
+        newTrs.forEach(function(tr){
+          var sel=tr.querySelector('select');
+          if(sel&&sel.value===r.name){
+            var inputs=tr.querySelectorAll('input.qty');
+            if(inputs[colIdx]){inputs[colIdx].value=r.grams;inputs[colIdx].dispatchEvent(new Event('input'));}
+          }
+        });
+      });
+      buildIngFoot();
+    },30);
+  }
+  buildIngFoot();
+}
+
+/* 靜默版：輸入球數時自動計算，不跳提示 */
+function autoCalcFormula(gid, qty, unit){
+  var g = groups.find(function(x){return x.id===gid;});
+  if(!g || !g.prod) return;
+  var series = document.getElementById('series-sel') ? document.getElementById('series-sel').value : '';
+  var results = calcFormula(series, g.prod, qty, unit);
+  if(!results.length) return;
+  /* 確保 IL 包含所有計算原料 */
+  results.forEach(function(r){if(IL.indexOf(r.name)===-1) IL.push(r.name);});
+  var colIdx = groups.findIndex(function(x){return x.id===gid;});
+  var trs = document.querySelectorAll('#ing-tbody tr');
+  /* 先清空此組重量 */
+  trs.forEach(function(tr){
+    var inputs=tr.querySelectorAll('input.qty');
+    if(inputs[colIdx]){inputs[colIdx].value='';inputs[colIdx].dispatchEvent(new Event('input'));}
+  });
+  /* 填入計算結果 */
+  var pending=[];
+  results.forEach(function(r){
+    var found=false;
+    trs.forEach(function(tr){
+      var sel=tr.querySelector('select');
+      if(sel && sel.value===r.name){
+        var inputs=tr.querySelectorAll('input.qty');
+        if(inputs[colIdx]){inputs[colIdx].value=r.grams;inputs[colIdx].dispatchEvent(new Event('input'));}
+        found=true;
+      }
+    });
+    if(!found) pending.push(r);
+  });
+  /* 新增缺少的原料列後再填值 */
+  if(pending.length){
+    pending.forEach(function(r){
+      var row={id:uid(),name:r.name};
+      ingRows.push(row);
+      appendIngTr(row);
+    });
+    setTimeout(function(){
+      var newTrs=document.querySelectorAll('#ing-tbody tr');
+      pending.forEach(function(r){
+        newTrs.forEach(function(tr){
+          var sel=tr.querySelector('select');
+          if(sel && sel.value===r.name){
+            var inputs=tr.querySelectorAll('input.qty');
+            if(inputs[colIdx]){inputs[colIdx].value=r.grams;inputs[colIdx].dispatchEvent(new Event('input'));}
+          }
+        });
+      });
+      buildIngFoot();
+    },30);
+  }
+  buildIngFoot();
+}
+
+function applyFormulaToGroup(gid){
+  var g = groups.find(function(x){return x.id===gid;});
+  if(!g || !g.prod) return;
+  
+  var series = document.getElementById('series-sel').value;
+  var qtyInp = document.getElementById('qty-'+gid);
+  var unitSel = document.getElementById('qtyunit-'+gid);
+  if(!qtyInp || !unitSel) return;
+  
+  var qty = parseFloat(qtyInp.value);
+  var unit = unitSel.value;
+  if(!qty) { alert('請先輸入下單球數/公斤'); return; }
+  
+  /* 找配方 key（系列或產品名稱） */
+  var fKey = series;
+  var results = calcFormula(fKey, g.prod, qty, unit);
+  if(!results.length){ alert('此系列無配方資料，請至「管理清單 → 配方表」設定'); return; }
+  
+  /* 確保 IL 包含所有計算原料 */
+  results.forEach(function(r){
+    if(IL.indexOf(r.name)===-1) IL.push(r.name);
+  });
+  
+  /* 找各 tr，依原料名稱填入對應組別的重量欄 */
+  var colIdx = groups.findIndex(function(x){return x.id===gid;});
+  var trs = document.querySelectorAll('#ing-tbody tr');
+  
+  /* 先清空此組的所有重量 */
+  trs.forEach(function(tr){
+    var inputs = tr.querySelectorAll('input.qty');
+    if(inputs[colIdx]) inputs[colIdx].value = '';
+  });
+  
+  results.forEach(function(r){
+    /* 找原料名稱對應的列 */
+    var found = false;
+    trs.forEach(function(tr){
+      var sel = tr.querySelector('select');
+      if(sel && sel.value === r.name){
+        var inputs = tr.querySelectorAll('input.qty');
+        if(inputs[colIdx]){
+          inputs[colIdx].value = r.grams;
+          inputs[colIdx].dispatchEvent(new Event('input'));
+        }
+        found = true;
+      }
+    });
+    /* 若找不到對應列，新增一列 */
+    if(!found){
+      var row = {id:uid(), name:r.name};
+      ingRows.push(row);
+      appendIngTr(row);
+      /* 重新找並填入 */
+      setTimeout(function(){
+        var newTrs = document.querySelectorAll('#ing-tbody tr');
+        var lastTr = newTrs[newTrs.length-1];
+        if(lastTr){
+          var inputs = lastTr.querySelectorAll('input.qty');
+          if(inputs[colIdx]){
+            inputs[colIdx].value = r.grams;
+            inputs[colIdx].dispatchEvent(new Event('input'));
+          }
+        }
+        buildIngFoot();
+      }, 30);
+    }
+  });
+  
+  buildIngFoot();
+  alert('✅ 已套用配方計算！重量已填入第'+(colIdx+1)+'組欄位，請確認後可調整。');
+}
+
+/* ══ 列印 ══ */
+function collectPrintData(){
+  var pd=document.getElementById('prod-date').value.replace(/-/g,'/');
+  var ed=document.getElementById('exp-date').textContent;
+  var series=document.getElementById('series-sel').value||'';
+  var grps=groups.map(function(g){
+    var c=g.cust,q=g.qty;
+    if(!g.saved){var ci=document.getElementById('cust-'+g.id),qi=document.getElementById('qty-'+g.id),ui=document.getElementById('qtyunit-'+g.id);if(ci)c=ci.value;if(qi&&qi.value){q=qi.value+(ui?ui.value:'球');}else if(qi){q=''}}
+    /* 預製生產模式：列印不顯示下單數量 */
+    if(PROD_MODE==='prefab') q='';
+    return{prod:g.prod,cust:c,qty:q};
+  });
+  while(grps.length<3)grps.push({prod:'',cust:'',qty:''});
+  /* 原料 */
+  var ings=[];
+  document.querySelectorAll('#ing-tbody tr').forEach(function(tr){
+    var sel=tr.querySelector('select');
+    var name=sel?sel.value:'';
+    var qtys=[];
+    tr.querySelectorAll('input.qty').forEach(function(inp){qtys.push(parseFloat(inp.value)||0)});
+    var tot=qtys.reduce(function(a,b){return a+b},0);
+    ings.push({name:name,qtys:qtys,total:tot});
+  });
+  return{prodDate:pd,expDate:ed,series:series,grps:grps,ings:ings};
+}
+
+function buildPrint(d){
+  var B='border:0.5pt solid #000';
+  var MB='border:1.5pt solid #000';
+  var HF='background:#d9d9d9;font-weight:bold;text-align:center;vertical-align:middle';
+  var g=d.grps;
+
+  var LOGO='<img src="data:image/png;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAA/AFQDASIAAhEBAxEB/8QAHAAAAgMAAwEAAAAAAAAAAAAAAAUEBgcBAggD/8QAORAAAQMEAAQDBgIIBwAAAAAAAQIDBAAFBhEHEiExExRBIjJRYYGRFXEII0JSYqGxwSQzU3KCssL/xAAaAQACAwEBAAAAAAAAAAAAAAACBAABAwUG/8QALhEAAgEDAgQEBAcAAAAAAAAAAQIAAwQRIUEFEjGhIlFxkQYUYbFCQ4GSwdHx/9oADAMBAAIRAxEAPwD2XRRSHNLnMiQW4FoCF3eerwYoPZG/ecV/CkbP2rOrVFJC7bSwMnETZzxDg2CX+E26K5drwrtGZ6hHw5iP6D+VVORknGNxKpjWOtsM9/C8tzKA/Iq5q0PDMTtuNRD4KfMTnfakzHRtx5Z7nfoPlT9RCUlSiAANkn0rlNZXdz46tYp5BdvU7/aah1XQDPrM84X8RHcmnPWa6whDubSCscm+VYHQ9D1BHwqtQMtudnkTIzUt2/SULU6ZjcpxbCwPGIStvl20sFISUgkEAEarsm35fJ4j3TKsXsjCWXgWWHph5ErGgkuJGwTsp7/OpV1y3iPiPJNyS0W+Vb1uBK1sEAgn5g9D+YpWz4o9CifmgxAJ8XLpjYmE9IMfD7RtCze+i+N2i5tWqIpKvblKbdDT5LbCw02CejmniOpPu9vg24XZVc8qgypNyhxYimy3ytNL2tsqTtTbg2dKSenpv4CrJY7lFvNoi3SGSpiS2HEbHUb9D8x2qaAB2FehVg6hlOhi5GJk92u8kqyppvInnIluv7PjpXNDC0sKjNlTLbgT7I8Qq0PXShukuE5Tl6bgy7dY8m5XNTQZi2rzCm3w35XxEvLSdNkKV7KlK0Qojt2rceVP7o+1c6G96G/jRSSm8I516nWC4KvypipjN3ltbkpSlQSHOgASSOUb0Op6CirlRUklRzq/zmLnbsYsSkIu1zJPjKHMIzI95zXqe+qbWPG7ZaXhKaQ4/OLZQ7LfWVuu7IJJJ+Y9KzPiVc5uIcWYOUOxVSILsUM6HT4hQB9FdQabzeNGMNwS7EjT5EgjoyWwgA/NW9fbdeeXiVqlxVN0wDKcAHYY6j6n3jBpsVHKOs0wrSFhBUOYjYG+uq5IBBBGwaxSNjvEbM7gb/LuX4ExIbAaQl1QKWu4ASnr8+pG6sEThU8Egzs1v7y/Xw3ygfzJpilxG5ra07c8uxJAyPQ6wTTUdWj/ACtGdyZqWccXbIERHd58la3D/t1pIrNssfznJpysI81bropK0uSnojJQhkj9la+3TvoDdXlvhrHQP1eU5Kk67+eJrpb+Hk+zsFmxZldIaCoqKFtNrSVHuT0BNJXdpd3JIZWCnrhwdPIDQfrDR1X/ACT8O/E8bsMOzT7E/wCFFb5PMRHQ8lR3sqKeih9AatUWSxKb52HOYeo0QR8iD1B/OqkmHxIgdWrvZLsgfsyI6mFH6p31qQxkV9iqAvWIzG/QvQXEyU6+OhpQH0NdK3rigopsGAGmq/yunvM2Xm1EtdFL7XerZcukWSC4O7S0lDg/4q0aYV0kdXGVORMyMQoooopU+MyLGmMFiXHakNHuhxAUPsa89ZNDgZHxfZsdohR48Jp9MdQYbCQQnq4o6+o3+VbxlMyTAx6bKhRnZMpDRDDTSSpSlnokAD5kVguPcOeIK5fn2Gza318233JHhr9r3vd2obry3xEHqvSopTLa5OBsNs/WM2+ACScT0WhKW0JQkBKUjQHwFJM0gLvNjdtbF5Ta/H0l14AFXJ6gdRrfxrO43CO+ytKvOYyF795LZWs/dSv7U1h8F8bbH+Ln3OUfU+KEb+wp43F7cIUNtgHzfH2GYHKinPN2kCNwstLRHPm84q/gfSn/ANGnMLh8y0B5POL+kjsW5gNfdnhNhTY0YD7nzXIUa7L4UYYr3YMhs/FElY/vStPhbJ0t1/e39QzVz+I+0ks4xk0brDzucoD9mVFbeB+p61LZRm8X/MdslyQP4VsLP/YUsRwztMfrAvF/hn08K4K19qlx8ZyKCdws2nOgdkTY7byfv0P86cSlVp/lsPR89mIHaASDv2jNue8tSfxWxPsLHZxHK8lP1T1H2psw+0+nmaWFD1+I/MelQbZ+ONqDdyMB9P8AqsBTZ+qTv+tMeVPNzco5h66610qPNjJ7jXtpMzOaKKK3gwoooqSTznxnvGcMcU1R8dveWSIllQLjPat0GKWojDjTiUgFZBdO0KOl7AHbqBUbhDfc3m8UYS71fsvjW3IkJmW0T4EQNTGmWQpaTyE+FsKBHIBsdT1pxxe4c3y9cRr9emcOF/i3GzsRIjyL6qEYzqPE2VIBHOPbSeu+xqLwf4ZZBZM5xG5ycOTZG7Nb5DFwlKvqpnmnFtJQkobJIbGwT010NBvNcjE6fpI5/k+I8V8Lhwr3a40Jx9b5aMd5Zba8MtqckBKxztgqJAABHKT11Ufg5xBzDIv0gcqx9zIsfkxmVMqcDbDxafbaHK55XbhCT7Sdk7339KuPFPhdJvWe2jILEtTM2VIeRcZ7yku+VZMNxlAbbV0KeZW+Ub6kk1CxTgyiz5m+/bXHLTHtDltXaJrZStbyW2VIkoWne9Ocx5t666I7VeuZWRiT+K2RXmFxVxy0sLlPRlx33ItttUlCZkx3w1BTjgWQlLTae2/eWofu1T7ddMjtmYWKBOY4zKkzXyuPGl3C3qaeS3ouc/L15QCCeu9dq1DKMO8zxhxPL4FtjByKiU1cZmwHS2WtNJ+KhzE9B2pexEze/wDFewXW84xFs9usCJw8wi5If8z4yUoRyoACk9E7O6koETT6KKKKBCiiipJP/9k=" style="height:29pt;width:auto;display:block">';
+
+  var maxI=Math.max(d.ings.length,12);
+  var ingRows='';
+  for(var i=0;i<maxI;i++){
+    var ing=d.ings[i]||{name:'',qtys:[0,0,0],total:0};
+    var q0=ing.qtys[0]||0,q1=ing.qtys[1]||0,q2=ing.qtys[2]||0;
+    ingRows+='<tr style="height:27pt">'+
+      '<td style="'+B+';font-size:8pt;padding:1pt 3pt">'+esc(ing.name)+'</td>'+
+      (ing.name==='水'
+        ? '<td style="'+B+';text-align:center;font-size:7.5pt;color:#555">無需記錄批號</td>'+
+          '<td colspan="2" style="'+B+'"></td>'
+        : '<td style="'+B+';text-align:center;font-size:8pt">/</td>'+
+          '<td style="'+B+'"></td>'+
+          '<td style="'+B+'"></td>'
+      )+
+      '<td style="'+B+';text-align:right;font-size:8pt;padding:1pt 3pt">'+(ing.total?ing.total.toLocaleString():'')+'</td>'+
+      '<td style="'+B+';text-align:right;font-size:8pt;padding:1pt 3pt">'+(q0||'')+'</td>'+
+      '<td style="'+B+';text-align:right;font-size:8pt;padding:1pt 3pt">'+(q1||'')+'</td>'+
+      '<td style="'+B+';text-align:right;font-size:8pt;padding:1pt 3pt">'+(q2||'')+'</td>'+
+    '</tr>';
+  }
+
+  function gTd(txt,bs){
+    return'<td style="'+(bs||B)+';vertical-align:bottom;text-align:right;padding:1pt 3pt"><span style="font-size:8pt">'+(txt||'g')+'</span></td>';
+  }
+
+  var COLS='<col style="width:14.5%"><col style="width:27%"><col style="width:12%"><col style="width:12%"><col style="width:8%"><col style="width:8.8%"><col style="width:8.8%"><col style="width:8.9%">';
+  var BCOLS='<col style="width:36%"><col style="width:14%"><col style="width:23.5%"><col style="width:8.8%"><col style="width:8.8%"><col style="width:8.9%">';
+  var CCOLS='<col style="width:20%"><col style="width:13%"><col style="width:11%"><col style="width:11%"><col style="width:11%"><col style="width:2%"><col style="width:32%">';
+
+  var CSS=
+    '@page{size:A4 portrait;margin:4mm}*{box-sizing:border-box;margin:0;padding:0}'+
+    'body{font-family:"微軟正黑體","Microsoft JhengHei",Arial,sans-serif;font-size:9pt}'+
+    '.page{width:200mm}table{border-collapse:collapse;width:100%;table-layout:fixed}'+
+    'td,th{vertical-align:middle;padding:1pt 2pt;font-size:8pt;word-break:break-all}'+
+    '.hf{'+HF+'}.pre{white-space:pre-wrap}.nb{border:none!important}';
+
+  var html=
+  '<table><colgroup><col style="width:16%"><col style="width:66%"><col style="width:18%"></colgroup>'+
+  '<tr style="height:40pt"><td class="nb" style="vertical-align:middle;padding:2pt 4pt">'+LOGO+'</td>'+
+  '<td class="nb" style="text-align:center;font-size:16pt;font-weight:bold;letter-spacing:4pt;vertical-align:middle">製麵管理紀錄</td>'+
+  '<td class="nb" style="text-align:right;vertical-align:top;font-size:8pt;padding:2pt 0;color:#444">B-PE-003-02-C</td></tr></table>'+
+
+  '<table><colgroup><col style="width:16%"><col style="width:26%"><col style="width:2%"><col style="width:38%"><col style="width:18%"></colgroup>'+
+  '<tr style="height:18pt">'+
+  '<td class="nb" style="font-size:8pt;padding:1pt 3pt;white-space:nowrap"><b>生產日期：</b>'+esc(d.prodDate)+'</td>'+
+  '<td class="nb"></td><td class="nb"></td>'+
+  '<td class="nb" style="font-size:8pt;padding:1pt 3pt;white-space:nowrap"><b>有效日期(生產日+13天)：</b>'+esc(d.expDate)+'</td>'+
+  '<td class="nb" style="font-size:6.5pt;color:#777;white-space:nowrap;padding:1pt 2pt">※批號等於有效日期</td></tr></table>'+
+
+  '<table><colgroup><col style="width:12%"><col style="width:28%"><col style="width:60%"></colgroup>'+
+  '<tr style="height:14pt">'+
+  '<td class="nb" style="font-size:8pt;padding:1pt 3pt;white-space:nowrap"><b>成品(下拉)：</b></td>'+
+  '<td class="nb" style="background:#fff5b0;border:0.5pt solid #ccc;font-size:8pt;padding:1pt 4pt">'+esc(d.series)+'</td>'+
+  '<td class="nb" style="font-size:6.5pt;color:#777;padding:1pt 3pt">※產品名稱以「#OOOOO」作為命名</td></tr></table>'+
+
+  '<table><tr style="height:14pt"><td class="nb" style="font-size:6.5pt;color:#777;padding:1pt 4pt">※電腦將「成品」下拉選單，選擇名稱，列印出表單</td></tr></table>'+
+
+  /* 產品名稱 + 客戶球數 + 原料表 同一 table */
+  '<table><colgroup>'+COLS+'</colgroup>'+
+  '<tr style="height:29pt">'+
+  '<td colspan="5" style="'+B+';font-size:8pt;padding:2pt 5pt"><b>產品名稱</b></td>'+
+  '<td style="'+B+';text-align:center;font-size:8pt">'+esc(g[0].prod)+'</td>'+
+  '<td style="'+B+';text-align:center;font-size:8pt">'+esc(g[1].prod)+'</td>'+
+  '<td style="'+B+';text-align:center;font-size:8pt">'+esc(g[2].prod)+'</td></tr>'+
+  '<tr style="height:29pt">'+
+  '<td colspan="5" style="'+B+';font-size:8pt;padding:2pt 5pt"><b>客戶/下單球數</b></td>'+
+  '<td style="'+B+';text-align:center;font-size:7.5pt;padding:1pt 2pt">'+esc(g[0].cust)+(g[0].qty?' / '+esc(g[0].qty):'')+'</td>'+
+  '<td style="'+B+';text-align:center;font-size:7.5pt;padding:1pt 2pt">'+esc(g[1].cust)+(g[1].qty?' / '+esc(g[1].qty):'')+'</td>'+
+  '<td style="'+B+';text-align:center;font-size:7.5pt;padding:1pt 2pt">'+esc(g[2].cust)+(g[2].qty?' / '+esc(g[2].qty):'')+'</td></tr>'+
+  '<tr style="height:14pt">'+
+  '<th class="hf" rowspan="2" style="'+B+'">原料</th>'+
+  '<th class="hf" rowspan="2" style="'+B+';font-size:8pt">批號①　/　批號②</th>'+
+  '<th class="hf" colspan="2" style="'+B+';font-size:7.5pt">原料實際投入總重(g)</th>'+
+  '<th class="hf" rowspan="2" style="'+B+';font-size:7pt;white-space:pre-wrap">原料總重(g)&#13;(預估)</th>'+
+  '<th class="hf" rowspan="2" style="'+B+';font-size:7pt;white-space:pre-wrap">原料重量(g)&#13;(預估)</th>'+
+  '<th class="hf" rowspan="2" style="'+B+';font-size:7pt;white-space:pre-wrap">原料重量(g)&#13;(預估)</th>'+
+  '<th class="hf" rowspan="2" style="'+B+';font-size:7pt;white-space:pre-wrap">原料重量(g)&#13;(預估)</th></tr>'+
+  '<tr style="height:36pt">'+
+  '<th class="hf" style="'+B+';font-size:7pt;white-space:pre-wrap">批號①&#13;重量(g)</th>'+
+  '<th class="hf" style="'+B+';font-size:7pt;white-space:pre-wrap">批號②&#13;重量(g)</th></tr>'+
+  ingRows+
+  /* 備注/廢棄/球數 — 續接同一張 table 確保欄對齊 */
+  /* COLS 8欄：14.5% | 27% | 12% | 12% | 8% | 8.8% | 8.8% | 8.9% */
+  /* 備注 colspan=5（前5欄=73.5%）, 廢棄 colspan=1（8%）, 球數標題 colspan=1（8.8%）, g×3（8.8%+8.9%）*/
+  /* 備注/廢棄/球數 — 同一 table 8欄對齊
+     欄1~3:備注(colspan=3) | 欄4:廢棄(colspan=1) | 欄5:球數標題(colspan=1=原料總重欄) | 欄6~8:g①②③ */
+  '<tr style="height:46pt">'+
+  '<td class="pre" colspan="3" rowspan="3" style="'+B+';font-size:6pt;vertical-align:top;padding:2pt 3pt">'+
+  '※小麥蛋白粉：夢之力直麵、麵無双直麵、白蓮直麵系列，視實際生產狀況使用。\n'+
+  '※玉米澱粉：目的為防沾黏用，依產品狀況適量使用(以實際每球約5~10g進行計算，並結果補填入各別【原料重量】。\n'+
+  '※ERP組合單：若包含多組原料批號，應將各批號之原料實際投入總重，採「權重比例」錄入對應產品之 ERP 組合單中，以達追蹤追溯。\n'+
+  '※每球重量：玉米澱粉為額外添加，重量配方表不包含玉米澱粉。\n'+
+  '※麵帶生產重量需實際秤重並記錄。</td>'+
+  '<td style="'+B+';'+HF+';font-size:7.5pt">廢棄重量(g)</td>'+
+  '<td style="border:1.5pt solid #000;'+HF+';font-size:7.5pt">實際生產球數(庫存球數)</td>'+
+  gTd('',MB)+gTd('',MB)+gTd('',MB)+'</tr>'+
+  '<tr style="height:46pt"><td rowspan="2" style="'+B+'"></td>'+
+  '<td style="border-left:1.5pt solid #000;border-right:1.5pt solid #000;border-top:1.5pt solid #000;border-bottom:0.5pt solid #000;'+HF+';font-size:7.5pt">產品留樣重量</td>'+
+  gTd('g',MB)+gTd('g',MB)+gTd('g',MB)+'</tr>'+
+  '<tr style="height:46pt">'+
+  '<td class="pre" style="border-left:1.5pt solid #000;border-right:1.5pt solid #000;border-top:0.5pt solid #000;border-bottom:1.5pt solid #000;'+HF+';font-size:7pt">生產重量&#13;(球數*每球重量+留樣重量)</td>'+
+  gTd('g',MB)+gTd('g',MB)+gTd('g',MB)+'</tr></table>'+
+
+  '<div style="height:5pt"></div>'+
+  '<table><colgroup>'+CCOLS+'</colgroup>'+
+  '<tr style="height:18pt"><th class="hf" style="'+B+';font-size:8pt">產品名稱</th>'+
+  '<th class="hf" style="'+B+';font-size:8pt">重量標準(g)</th>'+
+  '<th class="hf" colspan="3" style="'+B+';font-size:8pt">抽重結果(g)</th>'+
+  '<td class="nb"></td><th class="hf" style="'+B+';text-align:center;font-size:8pt">其他記事</th></tr>'+
+  (function(){var r='';for(var i=0;i<3;i++){var food=(i===0)?'<td rowspan="4" style="'+B+';font-size:7.5pt;vertical-align:top;padding:2pt 4pt;border-bottom:0.5pt solid #000">食品添加物_剩餘庫存數量(g)：</td>':'';var pname=esc(g[i]?g[i].prod:'');
+      /* 從產品名稱末3位取重量標準，生麵帶留空 */
+      var wStdNum='',wStdUnit='';
+      if(g[i]&&g[i].prod){
+        var prod_=String(g[i].prod);
+        var isKgProd_=(prod_.indexOf('生麵帶')!==-1||prod_.indexOf('#1.5mm')!==-1);
+        if(!isKgProd_){var wm_=prod_.match(/(\d{3})(?:[^\d].*)?$/);if(wm_){wStdNum=parseInt(wm_[1])+'';wStdUnit='以上';}}
+      }
+      r+='<tr style="height:24pt"><td style="'+B+';font-size:7.5pt;padding:1pt 3pt">'+pname+'</td>'+
+        '<td style="'+B+';text-align:center;font-size:8pt;padding:1pt 4pt">'+(wStdNum?wStdNum+'以上':'')+'</td>'+
+        gTd('g')+gTd('g')+gTd('g')+'<td class="nb"></td>'+food+'</tr>'}return r;})()+
+  '<tr style="height:14pt"><td colspan="5" style="'+B+';border-right:none;font-size:7pt;color:#444">※成品重量檢測：每批成品隨機抽測3次</td><td class="nb"></td></tr></table>'+
+  '<table><colgroup><col style="width:50%"><col style="width:50%"></colgroup>'+
+  '<tr style="height:24pt"><td class="nb" style="font-size:9pt;padding:2pt 4pt"><b>主管覆核：</b></td>'+
+  '<td class="nb" style="font-size:9pt;padding:2pt 4pt"><b>記錄人員：</b></td></tr></table>';
+
+  return'<!DOCTYPE html><html lang="zh-TW"><head><meta charset="utf-8"><title>B-PE-003-02-C</title>'+
+    '<style>'+CSS+'</style></head><body><div class="page">'+html+'</div></body></html>';
+}
+
+function doPrint(){
+  var d=collectPrintData();
+  var html=buildPrint(d);
+  /* 優先用 Blob URL 新視窗，確保列印尺寸正確 */
+  try{
+    var blob=new Blob([html],{type:'text/html;charset=utf-8'});
+    var url=URL.createObjectURL(blob);
+    var w=window.open(url,'_blank','width=900,height=1000');
+    if(w){
+      setTimeout(function(){
+        try{w.print();}catch(e){}
+        setTimeout(function(){URL.revokeObjectURL(url);},3000);
+      },800);
+      return;
+    }
+    URL.revokeObjectURL(url);
+  }catch(e){}
+  /* fallback: iframe */
+  var old=document.getElementById('_print_frame');
+  if(old)old.remove();
+  var iframe=document.createElement('iframe');
+  iframe.id='_print_frame';
+  iframe.style.cssText='position:fixed;left:-9999px;top:0;width:220mm;height:310mm;border:none;opacity:0';
+  document.body.appendChild(iframe);
+  iframe.onload=function(){
+    try{iframe.contentWindow.focus();iframe.contentWindow.print();}
+    catch(e){alert('列印失敗，請允許彈出視窗後重試。');}
+  };
+  var doc=iframe.contentDocument||iframe.contentWindow.document;
+  doc.open();doc.write(html);doc.close();
+}
+
+/* ══ 存檔功能（localStorage，保存 365 天） ══ */
+var SAVE_KEY = 'menmaking_saves';
+var SAVE_DAYS = 365;
+
+function getAllSaves(){
+  try{
+    var raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return [];
+    var list = JSON.parse(raw);
+    var now = Date.now();
+    /* 過濾過期 */
+    list = list.filter(function(s){ return (now - s.ts) < SAVE_DAYS*24*3600*1000; });
+    return list;
+  }catch(e){return []}
+}
+
+function putAllSaves(list){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(list)); }catch(e){}
+}
+
+function saveForm(){
+  var prodDate = document.getElementById('prod-date').value;
+  var series = document.getElementById('series-sel').value;
+  if(!series){ alert('請先選擇成品系列名稱'); return; }
+
+  /* 讀取各組最新值（含未按儲存的） */
+  var grpSnap = groups.map(function(g){
+    var c=g.cust, q=g.qty;
+    if(!g.saved){
+      var ci=document.getElementById('cust-'+g.id), qi=document.getElementById('qty-'+g.id), ui=document.getElementById('qtyunit-'+g.id);
+      if(ci)c=ci.value; if(qi&&qi.value){q=qi.value+(ui?ui.value:'球');}else if(qi){q=''}
+    }
+    return{prod:g.prod, cust:c, qty:q, saved:g.saved};
+  });
+
+  /* 讀取原料 */
+  var ingSnap=[];
+  document.querySelectorAll('#ing-tbody tr').forEach(function(tr){
+    var sel=tr.querySelector('select');
+    var name=sel?sel.value:'';
+    var qtys=[];
+    tr.querySelectorAll('input.qty').forEach(function(inp){qtys.push(inp.value||'')});
+    ingSnap.push({name:name, qtys:qtys});
+  });
+
+  var label = (series.replace(/^清和軒 /,'')) + (prodDate ? '　'+prodDate.replace(/-/g,'/') : '');
+  var rec = {
+    id: 'sv'+Date.now(),
+    ts: Date.now(),
+    label: label,
+    prodDate: prodDate,
+    expDate: document.getElementById('exp-date').textContent,
+    series: series,
+    groups: grpSnap,
+    ings: ingSnap
+  };
+
+  var list = getAllSaves();
+  /* 同系列＋同日期若已存在則覆蓋 */
+  var dupIdx = list.findIndex(function(s){ return s.series===series && s.prodDate===prodDate; });
+  if(dupIdx>=0){
+    if(!confirm('同一系列＋日期的表單已存在，確定覆蓋？')) return;
+    list.splice(dupIdx, 1);
+  }
+  list.unshift(rec);
+  putAllSaves(list);
+  renderSaveList();
+  alert('✅ 表單已儲存！');
+}
+
+function loadForm(rec){
+  if(!confirm('載入「'+rec.label+'」？目前填寫內容將被取代。')) return;
+
+  /* 還原基本資訊 */
+  document.getElementById('prod-date').value = rec.prodDate||'';
+  document.getElementById('exp-date').textContent = rec.expDate||'';
+  document.getElementById('series-sel').value = rec.series||'';
+
+  /* 還原組別 */
+  groups = (rec.groups||[]).map(function(g){
+    return{id:uid(), prod:g.prod||'', cust:g.cust||'預製', qty:g.qty||'', saved:g.saved||false};
+  });
+
+  /* 顯示原料區 */
+  var ingArea = document.getElementById('ing-area');
+  if(rec.series){ ingArea.style.display='block'; }
+
+  /* 先設好 ingRows（含名稱），rebuildIngTable 會直接用 ingRows */
+  ingRows = (rec.ings||[]).map(function(r){ return{id:uid(), name:r.name||''}; });
+  if(ingRows.length===0) ingRows=[{id:uid(),name:''}];
+
+  renderGroups();
+  rebuildIngTable();
+
+  /* 填回各組原料重量 */
+  setTimeout(function(){
+    var trs = document.querySelectorAll('#ing-tbody tr');
+    (rec.ings||[]).forEach(function(r, i){
+      if(!trs[i]) return;
+      var inputs = trs[i].querySelectorAll('input.qty');
+      (r.qtys||[]).forEach(function(v, j){
+        if(inputs[j]){
+          inputs[j].value = v;
+          /* 觸發 input 事件讓 total-cell 更新 */
+          inputs[j].dispatchEvent(new Event('input'));
+        }
+      });
+    });
+    buildIngFoot();
+  }, 80);
+}
+
+function deleteSave(id){
+  if(!confirm('確定刪除此存檔？')) return;
+  var list = getAllSaves().filter(function(s){ return s.id!==id; });
+  putAllSaves(list);
+  renderSaveList();
+}
+
+function renderSaveList(){
+  var el = document.getElementById('save-list');
+  if(!el) return;
+  var list = getAllSaves();
+  if(!list.length){
+    el.innerHTML='<div class="no-saves">尚無儲存的表單</div>';
+    return;
+  }
+  el.innerHTML='';
+  list.forEach(function(rec){
+    var item = document.createElement('div');
+    item.className='save-item';
+    var d = new Date(rec.ts);
+    var dateStr = d.getFullYear()+'/'+(d.getMonth()+1).toString().padStart(2,'0')+'/'+d.getDate().toString().padStart(2,'0')+' '+d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0');
+    var expire = new Date(rec.ts + SAVE_DAYS*24*3600*1000);
+    var expStr = expire.getFullYear()+'/'+(expire.getMonth()+1).toString().padStart(2,'0')+'/'+expire.getDate().toString().padStart(2,'0');
+    var info = document.createElement('div');
+    info.className='save-item-info';
+    var titleDiv = document.createElement('div');
+    titleDiv.className='save-item-title';
+    titleDiv.textContent=rec.label;
+    var metaDiv = document.createElement('div');
+    metaDiv.className='save-item-meta';
+    metaDiv.textContent='儲存：'+dateStr+'　到期：'+expStr;
+    info.appendChild(titleDiv);
+    info.appendChild(metaDiv);
+    var btns = document.createElement('div');
+    btns.className='save-item-btns';
+    var loadBtn = document.createElement('button');
+    loadBtn.className='btn-load';
+    loadBtn.textContent='📂 載入';
+    loadBtn.addEventListener('click', (function(id){return function(){loadSaveById(id)}})(rec.id));
+    var delBtn = document.createElement('button');
+    delBtn.className='btn-del-save';
+    delBtn.textContent='刪除';
+    delBtn.addEventListener('click', (function(id){return function(){deleteSave(id)}})(rec.id));
+    btns.appendChild(loadBtn);
+    btns.appendChild(delBtn);
+    item.appendChild(info);
+    item.appendChild(btns);
+    el.appendChild(item);
+  });
+}
+
+function loadSaveById(id){
+  var list = getAllSaves();
+  var rec = list.find(function(s){ return s.id===id; });
+  if(rec) loadForm(rec);
+  renderSaveList();
+}
+
+populateSeries();
+renderSaveList();
+
+/* ══ 成品規格書 ══ */
+var ING_SPEC_NAMES = {
+  "木田製粉北海道夢之力25K": {label:"麵粉",expand:"小麥粉"},
+  "日清麵無双高筋粉(小麥粉)": {label:"麵粉",expand:"小麥粉"},
+  "日清春韻強力粉": {label:"麵粉",expand:"小麥粉"},
+  "昭和白蓮日本麵用粉25K": {label:"麵粉",expand:"小麥粉"},
+  "昭和翔中華麵用粉25K": {label:"麵粉",expand:"小麥粉"},
+  "大陽製粉DNS全粒粉10KG": {label:"麵粉",expand:"小麥粉"},
+  "橫山製粉北海道產春戀": {label:"麵粉",expand:"小麥粉"},
+  "JFC橫山製粉PB春戀25KG(製麵專用)": {label:"麵粉",expand:"小麥粉"},
+  "和發綠蘿蔔烏龍麵專用粉22K": {label:"麵粉",expand:"小麥粉"},
+  "和發紫駱駝粉心特級麵條專用麵粉22K(製麵專用)": {label:"麵粉",expand:"小麥麵粉、碳酸鈣、硫酸鈣、過氧化苯甲醯、維生素C(抗氧化劑)"},
+  "和發紫蘿蔔粉心麵粉22K(製麵專用)": {label:"麵粉",expand:"小麥粉"},
+  "和發全蛋粉25KG(製麵專用)": {label:"全蛋粉",expand:"全蛋粉"},
+  "和發蛋白粉25KG(製麵專用)": {label:"蛋白粉",expand:"蛋白粉"},
+  "和發小麥蛋白粉25KG(製麵專用)": {label:"小麥蛋白粉",expand:"小麥蛋白"},
+  "和發馬鈴薯澱粉25KG(製麵專用)": {label:"馬鈴薯澱粉",expand:"馬鈴薯澱粉"},
+  "CAPUTO杜蘭麵粉5KG(製麵專用)": {label:"麵粉",expand:"小麥粉"},
+  "CAPUTO 00 麵粉(咖)25KG(製麵專用)": {label:"麵粉",expand:"小麥粉"},
+  "台榮玉米澱粉25KG(製麵專用)": {label:"玉米澱粉",expand:"玉米澱粉"},
+  "鹼粉AT-65 25KG(製麵專用)": {label:"複方膨脹劑",expand:"碳酸鉀、碳酸鈉"},
+  "東方鹼水(碳酸鉀60%)": {label:"複方膨脹劑",expand:"碳酸鉀、碳酸鈉"},
+  "鹼粉AT-65 25KG(製麵專用)": {label:"複方膨脹劑",expand:"碳酸鉀、碳酸鈉、磷酸氫二鈉、焦磷酸鈉、多磷酸鈉、偏磷酸鈉"},
+  "建鹽岩鹽1KG": {label:"食鹽",expand:"鹽、亞鐵氰化鉀"},
+  "詮亞大豆油粉25KG(製麵專用)": {label:"大豆油粉",expand:"大豆油、麥芽糊精、辛烯基丁二酸鈉澱粉、脂肪酸甘油酯(植物性)、香料、二氧化矽、磷酸鈣、混合濃縮生育醇(抗氧化劑)"},
+  "ETHANOL 95%景明酒精(食用級)20L(製麵專用)": {label:"酒精",expand:"乙醇、水"},
+  "水": {label:"水",expand:"水"}
+};
+var SPEC_DATA = {}; /* {series+prod: {netWeight, ingredients_custom, allergens, notes}} */
+
+/* 含蛋原料清單 */
+var EGG_INGS = ['和發全蛋粉25KG(製麵專用)','和發蛋白粉25KG(製麵專用)'];
+
+/* 烏龍麵系列（製造流程含熟成） */
+var UDON_SERIES = ['清和軒 白蓮烏龍麵'];
+
+/* 標準製造流程 */
+var FLOW_BASE = '原料驗收→原物料常溫儲存→過濾(水)→領料秤重→攪拌成型→壓延切麵→入庫儲存(冷藏庫)→包裝→產品裝箱出貨';
+var FLOW_UDON = '原料驗收→原物料常溫儲存→過濾(水)→領料秤重→攪拌成型→熟成(烏龍麵)→壓延切麵→入庫儲存(冷藏庫)→包裝→產品裝箱出貨';
+
+function specKey(series, prod){ return series+'||'+prod; }
+
+function getSpec(series, prod){
+  var k=specKey(series,prod);
+  if(!SPEC_DATA[k]) SPEC_DATA[k]={netWeight:'',allergens_egg:false,allergens_note:'',flow_custom:'',notes:''};
+  return SPEC_DATA[k];
+}
+
+function onSpecSeriesChange(){
+  var series=document.getElementById('spec-series-sel').value;
+  var prodSel=document.getElementById('spec-prod-sel');
+  var area=document.getElementById('spec-form-area');
+  if(!prodSel)return;
+  prodSel.innerHTML='<option value="">— 選擇產品 —</option>';
+  if(!series){area.innerHTML='<span style="color:#bbb">請先選擇系列</span>';return;}
+  (SD[series]||[]).forEach(function(p){
+    var display=fullProdName(series,p);
+    prodSel.innerHTML+='<option value="'+esc(p)+'">'+display+'</option>';
+  });
+  prodSel.value='';
+  area.innerHTML='<span style="color:#bbb">請選擇產品</span>';
+}
+
+/* ══ 成分展開對照表管理 ══ */
+function renderIngSpecTable(){
+  var area=document.getElementById('ing-spec-table-area');
+  if(!area)return;
+  area.innerHTML='';
+
+  /* CSS */
+  var tbl=document.createElement('table');
+  tbl.style.cssText='width:100%;border-collapse:collapse;font-size:11px;margin-top:6px';
+  var thead=document.createElement('thead');
+  thead.innerHTML='<tr style="background:#e8ecf5">'+
+    '<th style="padding:5px 8px;border:1px solid #ccc;text-align:left;width:35%">原料名稱</th>'+
+    '<th style="padding:5px 8px;border:1px solid #ccc;text-align:left;width:15%">規格書名稱</th>'+
+    '<th style="padding:5px 8px;border:1px solid #ccc;text-align:left">成分展開</th>'+
+    '</tr>';
+  tbl.appendChild(thead);
+  var tbody=document.createElement('tbody');
+
+  Object.keys(ING_SPEC_NAMES).forEach(function(ingName){
+    var rec=ING_SPEC_NAMES[ingName];
+    var tr=document.createElement('tr');
+    /* 原料名稱 */
+    var tdN=document.createElement('td');
+    tdN.style.cssText='padding:3px 6px;border:1px solid #ddd;font-size:11px;color:#555;background:#fafaf8';
+    tdN.textContent=ingName;
+    /* 規格書名稱（可編輯） */
+    var tdL=document.createElement('td');tdL.style.cssText='padding:2px 4px;border:1px solid #ddd';
+    var lInp=document.createElement('input');lInp.type='text';lInp.value=rec.label||'';
+    lInp.style.cssText='width:100%;height:24px;padding:0 5px;border:1px solid #e0e0e0;border-radius:3px;font-size:11px;font-family:inherit';
+    var updateLabelStyle=function(){lInp.style.borderColor=lInp.value?'#e0e0e0':'#e05050';lInp.style.background=lInp.value?'#fff':'#fff5f5';};
+    lInp.addEventListener('input',(function(n,i){return function(){ING_SPEC_NAMES[n].label=i.value;updateLabelStyle();};})(ingName,lInp));
+    updateLabelStyle();
+    tdL.appendChild(lInp);
+    /* 成分展開（可編輯） */
+    var tdE=document.createElement('td');tdE.style.cssText='padding:2px 4px;border:1px solid #ddd';
+    var eInp=document.createElement('input');eInp.type='text';eInp.value=rec.expand||'';
+    eInp.style.cssText='width:100%;height:24px;padding:0 5px;border:1px solid #e0e0e0;border-radius:3px;font-size:11px;font-family:inherit';
+    var updateExpandStyle=function(){eInp.style.borderColor=eInp.value?'#e0e0e0':'#e05050';eInp.style.background=eInp.value?'#fff':'#fff5f5';};
+    eInp.addEventListener('input',(function(n,i){return function(){ING_SPEC_NAMES[n].expand=i.value;updateExpandStyle();};})(ingName,eInp));
+    updateExpandStyle();
+    tdE.appendChild(eInp);
+    tr.appendChild(tdN);tr.appendChild(tdL);tr.appendChild(tdE);
+    tbody.appendChild(tr);
+  });
+  tbl.appendChild(tbody);
+  area.appendChild(tbl);
+
+  /* 新增原料對照 */
+  var addRow=document.createElement('div');addRow.style.cssText='display:flex;gap:6px;margin-top:8px';
+  var addN=document.createElement('input');addN.type='text';addN.placeholder='原料名稱';
+  addN.style.cssText='flex:2;height:28px;padding:0 8px;border:1px solid #ddd;border-radius:5px;font-size:12px;font-family:inherit';
+  var addL=document.createElement('input');addL.type='text';addL.placeholder='規格書名稱';
+  addL.style.cssText='flex:1;height:28px;padding:0 8px;border:1px solid #ddd;border-radius:5px;font-size:12px;font-family:inherit';
+  var addE=document.createElement('input');addE.type='text';addE.placeholder='成分展開';
+  addE.style.cssText='flex:2;height:28px;padding:0 8px;border:1px solid #ddd;border-radius:5px;font-size:12px;font-family:inherit';
+  var addBtn=document.createElement('button');addBtn.textContent='＋';
+  addBtn.style.cssText='height:28px;padding:0 10px;border:1px solid #ddd;border-radius:5px;background:#fff;cursor:pointer;font-family:inherit';
+  addBtn.onclick=function(){
+    var n=addN.value.trim(),l=addL.value.trim(),e=addE.value.trim();
+    if(!n)return;
+    ING_SPEC_NAMES[n]={label:l,expand:e};
+    addN.value='';addL.value='';addE.value='';
+    renderIngSpecTable();
+  };
+  addRow.appendChild(addN);addRow.appendChild(addL);addRow.appendChild(addE);addRow.appendChild(addBtn);
+  area.appendChild(addRow);
+}
+
+/* 取得原料的規格書成分展開字串（處理同名合併加序號）*/
+function buildIngSpecText(ingList){
+  /* 規則：
+     1. 相同 label + 相同 expand → 合併，依重量加總排序
+     2. 相同 label + 不同 expand → 各自獨立，加序號（麵粉1、麵粉2...）
+     3. label === expand → 不展開括號，只寫名稱
+  */
+
+  /* 第一輪：統計每個 label 的不同 expand */
+  var labelExpandMap={};
+  ingList.forEach(function(r){
+    var spec=ING_SPEC_NAMES[r.name];
+    var label=spec&&spec.label?spec.label:r.name;
+    var expand=spec&&spec.expand?spec.expand:(spec&&spec.label?spec.label:r.name);
+    if(!labelExpandMap[label]) labelExpandMap[label]=[];
+    if(labelExpandMap[label].indexOf(expand)===-1) labelExpandMap[label].push(expand);
+  });
+
+  /* 第二輪：建立合併後清單，key=label+__+expand，值為合計重量 */
+  var keyOrder=[]; /* 依第一次出現順序 */
+  var keyGrams={};
+  var keyInfo={};
+  ingList.forEach(function(r){
+    var spec=ING_SPEC_NAMES[r.name];
+    var label=spec&&spec.label?spec.label:r.name;
+    var expand=spec&&spec.expand?spec.expand:(spec&&spec.label?spec.label:r.name);
+    var key=label+'__'+expand;
+    if(!keyGrams[key]){
+      keyGrams[key]=0;
+      keyOrder.push(key);
+      keyInfo[key]={label:label,expand:expand};
+    }
+    keyGrams[key]+=(r.grams||0);
+  });
+
+  /* 第三輪：重新依合計重量排序（同 label 不同 expand 保持相對順序，整體依重量） */
+  keyOrder.sort(function(a,b){return keyGrams[b]-keyGrams[a];});
+
+  /* 第四輪：加序號（相同 label 有多種 expand 的才加） */
+  var labelSeq={};
+  keyOrder.forEach(function(key){
+    var label=keyInfo[key].label;
+    var expandList=labelExpandMap[label];
+    if(expandList&&expandList.length>1){
+      if(!labelSeq[label]) labelSeq[label]=0;
+      labelSeq[label]++;
+    }
+  });
+  var labelCur={};
+  return keyOrder.map(function(key){
+    var label=keyInfo[key].label;
+    var expand=keyInfo[key].expand;
+    var expandList=labelExpandMap[label];
+    var displayLabel=label;
+    if(expandList&&expandList.length>1){
+      if(!labelCur[label]) labelCur[label]=0;
+      labelCur[label]++;
+      displayLabel=label+labelCur[label];
+    }
+    /* label 與 expand 相同 → 不展開括號 */
+    if(expand===label||!expand) return displayLabel;
+    return displayLabel+'('+expand+')';
+  }).join('、');
+}
+
+function getIngredientsList(series, prod){
+  /* 固定用「球」計算，qty=1球，取每球重量計算各原料 */
+  var displayProd=fullProdName(series,prod);
+  var results=calcFormula(series,displayProd,1,'球');
+  /* 所有原料都列入（含水和玉米澱粉） */
+  /* 補入 BOM 有但 FORMULA 沒算出的原料 */
+  var bomList=BOM[series]||[];
+  bomList.forEach(function(bomName){
+    var already=results.some(function(r){return r.name===bomName;});
+    if(!already) results.push({name:bomName,grams:0});
+  });
+  /* 依重量由高至低排序 */
+  results.sort(function(a,b){return b.grams-a.grams;});
+  return results;
+}
+
+function hasEggIng(series, prod){
+  var results=getIngredientsList(series,prod);
+  return results.some(function(r){
+    return EGG_INGS.some(function(e){return r.name===e;});
+  });
+}
+
+function renderSpecForm(){
+  var series=document.getElementById('spec-series-sel').value;
+  var prod=document.getElementById('spec-prod-sel').value;
+  var area=document.getElementById('spec-form-area');
+  if(!area)return;
+  if(!series||!prod){area.innerHTML='<span style="color:#bbb">請先選擇系列與產品</span>';return;}
+
+  var spec=getSpec(series,prod);
+  var displayProd=fullProdName(series,prod);
+  var isUdon=UDON_SERIES.indexOf(series)!==-1;
+  var hasEgg=hasEggIng(series,prod);
+  var ings=getIngredientsList(series,prod);
+
+  area.innerHTML='';
+  var panel=document.createElement('div');
+  panel.className='spec-panel';
+
+  /* 標題 */
+  var ttl=document.createElement('div');ttl.className='spec-title';
+  ttl.innerHTML='📋 '+esc(displayProd)+'　成品規格書';
+  panel.appendChild(ttl);
+
+  function addSection(title){
+    var sec=document.createElement('div');sec.className='spec-section';
+    var h=document.createElement('div');h.className='spec-section-hdr';h.textContent=title;
+    sec.appendChild(h);panel.appendChild(sec);return sec;
+  }
+  function addField(sec, label, el){
+    var row=document.createElement('div');row.className='spec-field';
+    var lbl=document.createElement('label');lbl.textContent=label;
+    row.appendChild(lbl);row.appendChild(el);sec.appendChild(row);
+    return el;
+  }
+  function mkInput(val, placeholder){
+    var i=document.createElement('input');i.type='text';i.value=val||'';i.placeholder=placeholder||'';return i;
+  }
+  function mkTextarea(val, placeholder){
+    var t=document.createElement('textarea');t.value=val||'';t.placeholder=placeholder||'';return t;
+  }
+  function mkReadonly(html){
+    var d=document.createElement('div');d.className='spec-readonly';d.innerHTML=html;return d;
+  }
+
+  /* ── 基本資訊 ── */
+  var sec1=addSection('基本資訊');
+  /* 成品名稱（唯讀） */
+  addField(sec1,'成品名稱',mkReadonly(esc(displayProd)));
+  /* 保存期限（預設14天，可改） */
+  var shelfInp=mkInput(spec.shelfLife||'14天(含製造日)','例：14天(含製造日)');
+  shelfInp.addEventListener('input',function(){spec.shelfLife=shelfInp.value;});
+  addField(sec1,'保存期限',shelfInp);
+  /* 有效日期 */
+  var expDateInp=mkInput(spec.expDate||'如包裝所示','例：如包裝所示');
+  expDateInp.addEventListener('input',function(){spec.expDate=expDateInp.value;});
+  addField(sec1,'有效日期',expDateInp);
+  /* 保存溫度（預設0~7度C） */
+  var tempInp=mkInput(spec.storageTemp||'0~7°C','例：0~7°C');
+  tempInp.addEventListener('input',function(){spec.storageTemp=tempInp.value;});
+  addField(sec1,'保存溫度',tempInp);
+  /* 淨重 */
+  var nwInp=mkInput(spec.netWeight||'','例：200g、1kg');
+  nwInp.addEventListener('input',function(){spec.netWeight=nwInp.value;});
+  addField(sec1,'淨重',nwInp);
+  /* 包裝狀態 */
+  var pkgStateInp=mkInput(spec.pkgState||'非密封','例：密封、非密封');
+  pkgStateInp.addEventListener('input',function(){spec.pkgState=pkgStateInp.value;});
+  addField(sec1,'包裝狀態',pkgStateInp);
+  /* 包裝規格 */
+  var pkgSpecInp=mkInput(spec.pkgSpec||'','依各別產品規格設定');
+  pkgSpecInp.addEventListener('input',function(){spec.pkgSpec=pkgSpecInp.value;});
+  addField(sec1,'包裝規格',pkgSpecInp);
+
+  /* ── 成分 ── */
+  var sec2=addSection('成分標示');
+  /* 自動帶入（依換算表由高至低） */
+  var ingSpecText=buildIngSpecText(ings);
+  var autoIngDiv=mkReadonly(ingSpecText||'（無配方資料）');
+  addField(sec2,'自動成分展開',autoIngDiv);
+  /* 備注：計算基準 */
+  var isKgProd2=(prod.indexOf('生麵帶')!==-1||prod.indexOf('#1.5mm')!==-1);
+  var basisDiv=document.createElement('div');
+  basisDiv.className='spec-field';
+  var basisLbl=document.createElement('label');basisLbl.textContent='計算基準';
+  var basisVal=document.createElement('div');
+  basisVal.style.cssText='flex:1;font-size:12px;color:#5577aa;padding:6px 10px;background:#eef4ff;border:1px solid #c5d9f8;border-radius:6px';
+  basisVal.textContent=isKgProd2?'以每 1 公斤計算':'以每 1 球計算';
+  basisDiv.appendChild(basisLbl);basisDiv.appendChild(basisVal);
+  sec2.appendChild(basisDiv);
+  /* 可自訂補充 */
+  /* 判斷此產品是否含複方膨脹劑 */
+  var hasLeavening=(function(){
+    var bomList=BOM[series]||[];
+    return ['鹼粉AT-65 25KG(製麵專用)','鹼粉AT-65 25KG(製麵專用)'].some(function(n){return bomList.indexOf(n)!==-1;});
+  })();
+  var defaultIngCustom=hasLeavening?'複方膨脹劑可能依原料庫存狀況有所調整為複方膨脹劑(碳酸鉀、碳酸鈉)或複方膨脹劑(碳酸鉀、碳酸鈉、磷酸氫二鈉、焦磷酸鈉、多磷酸鈉、偏磷酸鈉)':'';
+  /* 若已有儲存值用儲存值；若沒有且首次建立則用預設 */
+  if(spec.ing_custom===undefined) spec.ing_custom=defaultIngCustom;
+  var ingCustom=mkTextarea(spec.ing_custom,'可補充說明（如添加物用途等）');
+  ingCustom.addEventListener('input',function(){spec.ing_custom=ingCustom.value;});
+  addField(sec2,'補充說明',ingCustom);
+
+  /* ── 過敏原 ── */
+  var sec3=addSection('過敏原');
+  /* 麩質穀類：所有產品 */
+  var a1div=document.createElement('div');a1div.className='spec-readonly';
+  a1div.innerHTML='<span class="spec-tag">✓ 麩質穀類</span>';
+  /* 蛋品：自動偵測 */
+  if(hasEgg){
+    a1div.innerHTML+='<span class="spec-tag">✓ 蛋品</span>';
+    a1div.innerHTML+='<div style="font-size:11px;color:#888;margin-top:4px">（含有蛋粉類原料，且與蛋品類共線）</div>';
+  }else{
+    a1div.innerHTML+='<div style="font-size:11px;color:#aaa;margin-top:4px">（與蛋品類共線，但本品不含蛋品原料）</div>';
+  }
+  addField(sec3,'自動偵測',a1div);
+  /* 自訂補充 */
+  var allergenNote=mkInput(spec.allergens_note||'','其他過敏原補充說明（可選）');
+  allergenNote.addEventListener('input',function(){spec.allergens_note=allergenNote.value;});
+  addField(sec3,'補充',allergenNote);
+
+  /* ── 製造流程 ── */
+  var sec4=addSection('製造流程');
+  var defaultFlow=isUdon?FLOW_UDON:FLOW_BASE;
+  var flowArea=mkTextarea(spec.flow_custom||defaultFlow,'製造流程');
+  flowArea.style.minHeight='90px';
+  flowArea.addEventListener('input',function(){spec.flow_custom=flowArea.value;});
+  addField(sec4,'流程',flowArea);
+
+  /* ── 其他備注 ── */
+  var sec5=addSection('其他備注');
+  var notesArea=mkTextarea(spec.notes||'','可填入其他說明');
+  notesArea.addEventListener('input',function(){spec.notes=notesArea.value;});
+  addField(sec5,'備注',notesArea);
+
+  /* ── 製造商資料 ── */
+  var sec6=addSection('製造商（工廠）資料');
+  var mfNameInp=mkInput(spec.mfName||'苗林實業股份有限公司','製造商名稱');
+  mfNameInp.addEventListener('input',function(){spec.mfName=mfNameInp.value;});
+  addField(sec6,'製造商名稱',mfNameInp);
+  var mfAddrInp=mkInput(spec.mfAddr||'新北市汐止區北山里康寧街169巷8之1號6樓','地址');
+  mfAddrInp.addEventListener('input',function(){spec.mfAddr=mfAddrInp.value;});
+  addField(sec6,'製造商地址',mfAddrInp);
+  var mfTelInp=mkInput(spec.mfTel||'02-26921637','電話');
+  mfTelInp.addEventListener('input',function(){spec.mfTel=mfTelInp.value;});
+  addField(sec6,'製造商電話',mfTelInp);
+  /* 原產地 */
+  var originInp=mkInput(spec.origin||'台灣','例：台灣');
+  originInp.addEventListener('input',function(){spec.origin=originInp.value;});
+  addField(sec6,'原產地',originInp);
+
+  /* ── 操作按鈕 ── */
+  var acts=document.createElement('div');acts.className='spec-actions';
+  var saveBtn=document.createElement('button');saveBtn.className='btn-spec-save';saveBtn.textContent='💾 儲存規格書';
+  saveBtn.onclick=function(){
+    SPEC_DATA[specKey(series,prod)]=spec;
+    alert('✅ 規格書已儲存！');
+  };
+  var printBtn=document.createElement('button');printBtn.className='btn-spec-print';printBtn.textContent='🖨️ 列印規格書';
+  printBtn.onclick=function(){printSpec(series,prod,spec,ings,hasEgg,isUdon,displayProd);};
+  acts.appendChild(saveBtn);acts.appendChild(printBtn);
+  panel.appendChild(acts);
+  area.appendChild(panel);
+}
+
+function printSpec(series,prod,spec,ings,hasEgg,isUdon,displayProd){
+  var shelfLife=spec.shelfLife||'14天(含製造日)';
+  var storageTemp=spec.storageTemp||'0~7°C';
+  var netWeight=spec.netWeight||'—';
+  var ingList=buildIngSpecText(ings);
+  /* 補充說明不列入列印成分欄 */
+  var allergen='麩質穀類'+(hasEgg?'、蛋品':'');
+  var flow=spec.flow_custom||(isUdon?FLOW_UDON:FLOW_BASE);
+  var notes=spec.notes||'';
+
+  var CSS='@page{size:A4 portrait;margin:8mm}*{box-sizing:border-box;margin:0;padding:0}html{-webkit-print-color-adjust:exact}body{font-family:"微軟正黑體","Microsoft JhengHei",Arial,sans-serif;font-size:8.5pt;color:#1a1a1a}.title{text-align:center;font-size:14pt;font-weight:700;margin-bottom:8pt;letter-spacing:2pt}.sub{text-align:center;font-size:10pt;color:#555;margin-bottom:6pt}table{width:100%;border-collapse:collapse;margin-bottom:6pt}td,th{border:0.5pt solid #555;padding:3pt 7pt;vertical-align:top;font-size:8.5pt}th{background:#e8ecf5;font-weight:700;width:28%;white-space:nowrap}.flow{font-size:8pt;line-height:1.5;word-break:break-all}.section{font-weight:700;background:#f0f4ff;border-left:3pt solid #3355aa;padding:3pt 8pt;font-size:9pt;margin:6pt 0 3pt}.footer{text-align:right;font-size:7pt;color:#aaa;margin-top:8pt}';
+
+  var pkgState=spec.pkgState||'非密封';
+  var pkgSpec=spec.pkgSpec||'依各別產品規格設定';
+  var mfName=spec.mfName||'苗林實業股份有限公司';
+  var mfAddr=spec.mfAddr||'新北市汐止區北山里康寧街169巷8之1號6樓';
+  var mfTel=spec.mfTel||'02-26921637';
+  var origin=spec.origin||'台灣';
+  var html='<!DOCTYPE html><html lang="zh-TW"><head><meta charset="utf-8"><title>規格書</title><style>'+CSS+'</style></head><body>'+
+    '<div class="title">成品規格書</div>'+
+    '<div class="sub">'+esc(displayProd)+'</div>'+
+    '<div class="section">基本資訊</div>'+
+    '<table><tr><th>成品名稱</th><td>'+esc(displayProd)+'</td></tr>'+
+    '<tr><th>保存期限</th><td>'+esc(shelfLife)+'</td></tr>'+
+    '<tr><th>有效日期</th><td>'+esc(spec.expDate||'如包裝所示')+'</td></tr>'+
+    '<tr><th>保存溫度</th><td>'+esc(storageTemp)+'</td></tr>'+
+    '<tr><th>淨重</th><td>'+esc(netWeight)+'</td></tr>'+
+    '<tr><th>包裝狀態</th><td>'+esc(pkgState)+'</td></tr>'+
+    '<tr><th>包裝規格</th><td>'+esc(pkgSpec)+'</td></tr></table>'+
+    '<div class="section">成分</div>'+
+    '<table><tr><th>成分</th><td>'+esc(ingList)+'</td></tr></table>'+
+    '<div class="section">過敏原</div>'+
+    '<table><tr><th>過敏原</th><td>'+esc(allergen)+''+
+    (hasEgg?'<br><span style="font-size:8.5pt;color:#666">含有蛋粉類原料，且與蛋品類共線</span>':'<br><span style="font-size:8.5pt;color:#888">與蛋品類共線，本品不含蛋品原料</span>')+
+    (spec.allergens_note?'<br>'+esc(spec.allergens_note):'')+'</td></tr></table>'+
+    '<div class="section">製造流程</div>'+
+    '<table><tr><td class="flow">'+esc(flow).replace(/→/g,' → ')+'</td></tr></table>'+
+    (notes?'<div class="section">備注</div><table><tr><td>'+esc(notes)+'</td></tr></table>':'')+
+    '<div class="section">製造商（工廠）資料</div>'+
+    '<table>'+
+    '<tr><th>製造商名稱</th><td>'+esc(mfName)+'</td></tr>'+
+    '<tr><th>製造商地址</th><td>'+esc(mfAddr)+'</td></tr>'+
+    '<tr><th>製造商電話</th><td>'+esc(mfTel)+'</td></tr>'+
+    '<tr><th>原產地</th><td>'+esc(origin)+'</td></tr>'+
+    '</table>'+
+    '<div style="text-align:center;font-size:11pt;font-weight:700;color:#333;margin-top:8pt;padding:5pt;border:1pt solid #aaa;border-radius:3pt;letter-spacing:2pt">業務用，非供零售</div>'+
+    '<div class="footer">苗林行 清和軒　製麵管理紀錄系統</div>'+
+    /* 用印框 + 圓形印章疊在框內 */
+    (function(){
+      var today=new Date();
+      var yy=today.getFullYear();
+      var mm=String(today.getMonth()+1).padStart(2,'0');
+      var dd=String(today.getDate()).padStart(2,'0');
+      var dateStr=yy+'/'+mm+'/'+dd;
+      return '<div style="margin-top:10pt;display:inline-block;position:relative">'+
+        /* 用印框框 */
+        '<div style="border:1.5pt solid #333;border-radius:4pt;width:160pt;height:110pt;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center">'+
+          '<div style="font-size:9.5pt;font-weight:700;color:#333;margin-bottom:22pt">用　印</div>'+
+          '<div style="font-size:8pt;color:#aaa">（蓋章處）</div>'+
+          /* 圓形印章疊在框內中央 */
+          '<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:90pt;height:90pt;border:3pt solid #1144aa;border-radius:50%;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1144aa;background:rgba(255,255,255,0.85)">'+
+            '<div style="width:100%;text-align:center;padding:5pt 6pt 3pt;border-bottom:1.5pt solid #1144aa;font-size:5.5pt;font-weight:700;line-height:1.4;letter-spacing:0.3pt">苗林實業股份有限公司<br>品　保</div>'+
+            '<div style="width:100%;text-align:center;padding:3pt 6pt;border-bottom:1.5pt solid #1144aa;font-size:7.5pt;font-weight:700;letter-spacing:0.5pt">'+dateStr+'</div>'+
+            '<div style="width:100%;text-align:center;padding:3pt 6pt;font-size:6.5pt;font-weight:700;letter-spacing:2pt">確認章</div>'+
+          '</div>'+
+        '</div>'+
+      '</div>';
+    })()+ 
+    '</body></html>';
+
+  var blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  var url=URL.createObjectURL(blob);
+  var w=window.open(url,'_blank','width=900,height=900');
+  if(w){setTimeout(function(){try{w.print();}catch(e){}setTimeout(function(){URL.revokeObjectURL(url);},3000);},800);}
+}
+
+</script>
+</body>
+</html>
